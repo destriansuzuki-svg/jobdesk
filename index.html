@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kontrol Pekerjaan</title>
+<style>
+:root {
+  --bg: #f3f5f9; --card: #ffffff; --tx: #1f2937; --mu: #6b7280;
+  --bl: #2563eb; --bl2: #1d4ed8; --ln: #e5e7eb;
+  --soft: #eef2ff; --softtx: #1e40af; --soft2: #dbe4ff;
+  --late: #fee2e2; --close: #dcfce7; --delay: #fef3c7; --sel: #bfdbfe;
+  --dan: #fee2e2; --dantx: #b91c1c; --in: #ffffff; --th: #eef1f7; --ok: #15803d;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a; --card: #1e293b; --tx: #e5e7eb; --mu: #94a3b8;
+    --bl: #3b82f6; --bl2: #2563eb; --ln: #334155;
+    --soft: #27344d; --softtx: #bfdbfe; --soft2: #33425f;
+    --late: #4c1d24; --close: #14391f; --delay: #473a12; --sel: #1e3a8a;
+    --dan: #4c1d24; --dantx: #fca5a5; --in: #0f172a; --th: #273449; --ok: #4ade80;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--tx);
+  font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+header { background: var(--bl); color: #fff; padding: 14px 24px; }
+header h1 { margin: 0; font-size: 22px; }
+header p { margin: 2px 0 0; color: #dbeafe; font-size: 13px; }
+main { padding: 14px 20px 24px; max-width: 1400px; margin: auto; }
+.top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 900px) { .top { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--ln); border-radius: 8px; padding: 14px 18px; }
+.card h2 { margin: 0 0 10px; font-size: 16px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; }
+.grid .s2 { grid-column: span 2; }
+.grid .s3 { grid-column: span 3; }
+@media (max-width: 560px) {
+  .grid { grid-template-columns: 1fr; }
+  .grid .s2, .grid .s3 { grid-column: auto; }
+}
+label { display: block; font-size: 12px; color: var(--mu); margin: 8px 0 3px; }
+input, select {
+  width: 100%; padding: 7px 9px; border: 1px solid var(--ln);
+  border-radius: 4px; background: var(--in); color: var(--tx); font: inherit;
+}
+input:focus, select:focus { outline: 2px solid var(--bl); outline-offset: -1px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button {
+  border: 0; border-radius: 4px; padding: 8px 14px;
+  font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--soft); color: var(--softtx);
+}
+button:hover { background: var(--soft2); }
+button.p { background: var(--bl); color: #fff; }
+button.p:hover { background: var(--bl2); }
+button.d { background: var(--dan); color: var(--dantx); }
+button.k { padding: 5px 10px; font-size: 12px; }
+#pesan { color: var(--ok); font-weight: 600; font-size: 12px; min-height: 18px; margin-top: 8px; }
+.chart { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: center; }
+.leg div { margin: 8px 0; }
+.leg b { display: flex; align-items: center; gap: 8px; }
+.leg i { width: 16px; height: 16px; border-radius: 2px; display: inline-block; }
+.leg small { color: var(--mu); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 8px; }
+.bar label { margin: 0; display: inline; }
+.bar input, .bar select { width: auto; }
+.wrap { overflow-x: auto; max-height: 440px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 780px; }
+th { background: var(--th); text-align: left; padding: 8px; position: sticky; top: 0; z-index: 1; }
+td { padding: 7px 8px; border-bottom: 1px solid var(--ln); }
+tbody tr { cursor: pointer; }
+tr.late { background: var(--late); }
+tr.close { background: var(--close); }
+tr.delay { background: var(--delay); }
+tr.sel { background: var(--sel) !important; }
+.c { text-align: center; }
+.badge-late {
+  display: inline-block; margin-left: 6px; padding: 1px 6px;
+  font-size: 11px; font-weight: 700; border-radius: 999px;
+  background: #dc2626; color: #fff;
+}
+td select.sts { width: auto; padding: 3px 6px; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kontrol Pekerjaan</h1>
+  <p>Catat, pantau, dan filter pekerjaan berdasarkan rentang deadline</p>
+</header>
+
+<main>
+  <div class="top">
+    <section class="card">
+      <h2>Input Pekerjaan</h2>
+      <div class="grid">
+        <div class="s2"><label for="act">Activity / Nama Pekerjaan</label><input id="act" placeholder="Contoh: Trial filter booth / update dokumen"></div>
+        <div><label for="pic">PIC</label><input id="pic" placeholder="Nama PIC"></div>
+        <div><label for="tipe">Type Pekerjaan</label><select id="tipe"></select></div>
+        <div><label for="dl">Deadline</label><input id="dl" type="date"></div>
+        <div><label for="st">Status</label><select id="st"></select></div>
+        <div class="s3"><label for="ket">Keterangan</label><input id="ket" placeholder="Catatan tambahan atau progress"></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="p" id="bSimpan">Simpan Baru</button>
+        <button id="bUpdate">Update Terpilih</button>
+        <button class="d" id="bHapus">Hapus Terpilih</button>
+        <button id="bBersih">Bersihkan Form</button>
+      </div>
+      <div id="pesan" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>Persentase Status Pekerjaan</h2>
+      <div id="cinfo" style="color:var(--mu);font-size:12px;margin-bottom:6px"></div>
+      <div class="chart">
+        <svg id="pie" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Diagram persentase status pekerjaan"></svg>
+        <div class="leg" id="leg"></div>
+      </div>
+      <div id="total" style="font-weight:600;margin-top:8px"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>Daftar Pekerjaan</h2>
+    <div class="bar">
+      <b style="font-size:12px">Rentang Deadline</b>
+      <label for="dari">Dari</label><input id="dari" type="date">
+      <label for="sampai">Sampai</label><input id="sampai" type="date">
+      <button class="k" id="bBulan">Bulan Ini</button>
+      <button class="k" id="bReset">Reset Tanggal</button>
+      <span id="info" style="margin-left:auto;color:var(--mu);font-size:12px"></span>
+    </div>
+    <div class="bar">
+      <label for="fs">Status</label><select id="fs"></select>
+      <label for="ft">Type</label><select id="ft"></select>
+      <label for="q">Cari</label><input id="q" type="search" placeholder="Activity, PIC, keterangan...">
+      <button class="k" id="bExport">Export JSON</button>
+      <button class="k" id="bImport">Import JSON</button>
+      <input id="fImport" type="file" accept="application/json" hidden>
+    </div>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="c">No</th>
+            <th>Activity</th>
+            <th>Type</th>
+            <th>PIC</th>
+            <th class="c">Deadline</th>
+            <th class="c">Status</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const STATUS = ["Open", "Delay", "Close"];
+const TIPE = ["New Model", "ECN/CCN", "PACS", "Claim", "Project", "Trial", "ISOS/CIS/Dokumen", "Other"];
+const WARNA = { Open: "#ffc504", Delay: "#ff4646", Close: "#22c55e" };
+const KEY = "kontrol_pekerjaan_v2";
+const LEGACY_KEY = "daftar_pekerjaan_v1";
+
+let data = [];
+let sel = null;
+let pesanTimer = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+const fmt = d => d ? d.split("-").reverse().join("-") : "";
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const hariIni = () => iso(new Date());
+
+function normalisasiItem(raw, idx = 0) {
+  const tipe = raw.tipe === "PCCS" ? "PACS" : (TIPE.includes(raw.tipe) ? raw.tipe : "Other");
+  const status = STATUS.includes(raw.status) ? raw.status : "Open";
+  return {
+    id: Number(raw.id) || (Date.now() + idx),
+    activity: String(raw.activity || "").trim(),
+    pic: String(raw.pic || "").trim(),
+    deadline: String(raw.deadline || hariIni()),
+    status,
+    keterangan: String(raw.keterangan || "").trim(),
+    tipe
+  };
+}
+
+function muat() {
+  try {
+    let raw = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!Array.isArray(raw)) {
+      raw = JSON.parse(localStorage.getItem(LEGACY_KEY) || "[]");
+    }
+    data = Array.isArray(raw) ? raw.map(normalisasiItem).filter(x => x.activity) : [];
+    simpanLS();
+  } catch (e) {
+    data = [];
+  }
+}
+
+function simpanLS() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch (e) {
+    pesan("Gagal menyimpan ke penyimpanan lokal browser.");
+  }
+}
+
+function isiOpsi(el, list, semua) {
+  el.innerHTML = (semua ? '<option value="Semua">Semua</option>' : "") +
+    list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+}
+
+function pesan(t) {
+  $("pesan").textContent = t;
+  clearTimeout(pesanTimer);
+  pesanTimer = setTimeout(() => { $("pesan").textContent = ""; }, 3000);
+}
+
+function ambilForm() {
+  const activity = $("act").value.trim();
+  const deadline = $("dl").value;
+  if (!activity) {
+    alert("Activity wajib diisi.");
+    $("act").focus();
+    return null;
+  }
+  if (!deadline) {
+    alert("Deadline wajib diisi.");
+    $("dl").focus();
+    return null;
+  }
+  return {
+    activity,
+    pic: $("pic").value.trim(),
+    deadline,
+    status: $("st").value,
+    keterangan: $("ket").value.trim(),
+    tipe: $("tipe").value
+  };
+}
+
+function bersih() {
+  sel = null;
+  $("act").value = "";
+  $("pic").value = "";
+  $("ket").value = "";
+  $("tipe").value = TIPE[0];
+  $("st").value = "Open";
+  $("dl").value = hariIni();
+  render();
+}
+
+$("bSimpan").onclick = () => {
+  const d = ambilForm();
+  if (!d) return;
+  data.push({ id: Date.now(), ...d });
+  simpanLS();
+  bersih();
+  pesan("Data baru tersimpan.");
+};
+
+$("bUpdate").onclick = () => {
+  if (sel === null) {
+    alert("Pilih dulu baris data di tabel yang ingin diperbarui.");
+    return;
+  }
+  const d = ambilForm();
+  if (!d) return;
+  const i = data.findIndex(x => x.id === sel);
+  if (i >= 0) data[i] = { id: sel, ...d };
+  simpanLS();
+  bersih();
+  pesan("Data berhasil diperbarui.");
+};
+
+$("bHapus").onclick = () => {
+  if (sel === null) {
+    alert("Pilih dulu baris data di tabel yang ingin dihapus.");
+    return;
+  }
+  if (confirm("Yakin ingin menghapus data terpilih?")) {
+    data = data.filter(x => x.id !== sel);
+    simpanLS();
+    bersih();
+    pesan("Data berhasil dihapus.");
+  }
+};
+
+$("bBersih").onclick = bersih;
+
+function cekRentang(el) {
+  if ($("dari").value && $("sampai").value && $("dari").value > $("sampai").value) {
+    alert("Tanggal 'Dari' tidak boleh lebih besar dari tanggal 'Sampai'.");
+    el.value = "";
+  }
+  render();
+}
+
+$("dari").onchange = () => cekRentang($("dari"));
+$("sampai").onchange = () => cekRentang($("sampai"));
+
+$("bBulan").onclick = () => {
+  const n = new Date();
+  $("dari").value = iso(new Date(n.getFullYear(), n.getMonth(), 1));
+  $("sampai").value = iso(new Date(n.getFullYear(), n.getMonth() + 1, 0));
+  render();
+};
+
+$("bReset").onclick = () => {
+  $("dari").value = "";
+  $("sampai").value = "";
+  $("fs").value = "Semua";
+  $("ft").value = "Semua";
+  $("q").value = "";
+  render();
+};
+
+$("fs").onchange = $("ft").onchange = () => render();
+$("q").oninput = () => render();
+
+$("bExport").onclick = () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `kontrol-pekerjaan-${hariIni()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  pesan("Data berhasil di-export ke JSON.");
+};
+
+$("bImport").onclick = () => $("fImport").click();
+$("fImport").onchange = async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!Array.isArray(parsed)) throw new Error("Format tidak sesuai");
+    const masuk = parsed.map(normalisasiItem).filter(x => x.activity);
+    data = masuk;
+    sel = null;
+    simpanLS();
+    render();
+    pesan(`Berhasil mengimpor ${masuk.length} data.`);
+  } catch (err) {
+    alert("File JSON tidak valid.");
+  } finally {
+    e.target.value = "";
+  }
+};
+
+function dalamRentang(x) {
+  return (!$("dari").value || x.deadline >= $("dari").value) &&
+         (!$("sampai").value || x.deadline <= $("sampai").value);
+}
+
+function cocokPencarian(x) {
+  const kw = $("q").value.trim().toLowerCase();
+  if (!kw) return true;
+  return [x.activity, x.pic, x.tipe, x.status, x.keterangan]
+    .some(v => String(v || "").toLowerCase().includes(kw));
+}
+
+function getFilteredRows() {
+  const fs = $("fs").value;
+  const ft = $("ft").value;
+  return data
+    .filter(x =>
+      dalamRentang(x) &&
+      (fs === "Semua" || x.status === fs) &&
+      (ft === "Semua" || x.tipe === ft) &&
+      cocokPencarian(x)
+    )
+    .sort((a, b) => a.deadline.localeCompare(b.deadline) || a.id - b.id);
+}
+
+function gambarChart(rows) {
+  const jml = {};
+  STATUS.forEach(s => { jml[s] = rows.filter(x => x.status === s).length; });
+  const total = rows.length;
+  const d = $("dari").value;
+  const s = $("sampai").value;
+  const fs = $("fs").value;
+  const ft = $("ft").value;
+
+  let infoText = d && s ? `Rentang: ${fmt(d)} s/d ${fmt(s)}`
+    : d ? `Mulai tanggal ${fmt(d)}`
+    : s ? `Sampai tanggal ${fmt(s)}`
+    : "Semua tanggal";
+  if (fs !== "Semua") infoText += ` · Status: ${fs}`;
+  if (ft !== "Semua") infoText += ` · Type: ${ft}`;
+  $("cinfo").textContent = infoText;
+
+  const cx = 100, cy = 100, r = 95;
+  let svg = "";
+  if (!total) {
+    svg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e5e7eb"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#6b7280" font-size="13">Tidak ada data</text>`;
+  } else {
+    let a0 = -Math.PI / 2;
+    STATUS.forEach(st => {
+      const n = jml[st];
+      if (!n) return;
+      const frac = n / total;
+      const a1 = a0 + frac * 2 * Math.PI;
+      const p = frac * 100;
+      if (n === total) {
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${WARNA[st]}" stroke="#fff" stroke-width="2"/>`;
+      } else {
+        const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+        const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        const largeArc = frac > 0.5 ? 1 : 0;
+        svg += `<path d="M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${largeArc} 1 ${x1} ${y1}Z" fill="${WARNA[st]}" stroke="#fff" stroke-width="2"/>`;
+      }
+      if (p >= 6) {
+        const m = (a0 + a1) / 2;
+        const tx = cx + r * 0.62 * Math.cos(m);
+        const ty = cy + r * 0.62 * Math.sin(m) + 5;
+        svg += `<text x="${tx}" y="${ty}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">${p.toFixed(1)}%</text>`;
+      }
+      a0 = a1;
+    });
+  }
+
+  $("pie").innerHTML = svg;
+  $("leg").innerHTML = STATUS.map(st => {
+    const pct = total ? (jml[st] / total * 100).toFixed(1) : "0.0";
+    return `<div><b><i style="background:${WARNA[st]}"></i>${esc(st)}</b><small>${jml[st]} pekerjaan (${pct}%)</small></div>`;
+  }).join("");
+  $("total").textContent = `Total: ${total} pekerjaan`;
+}
+
+function render() {
+  const rows = getFilteredRows();
+  const hi = hariIni();
+
+  $("tb").innerHTML = rows.map((x, i) => {
+    const isOverdue = x.status !== "Close" && x.deadline < hi;
+    const cls = [
+      x.status === "Close" ? "close" : "",
+      isOverdue ? "late" : (x.status === "Delay" ? "delay" : ""),
+      x.id === sel ? "sel" : ""
+    ].filter(Boolean).join(" ");
+
+    const opts = STATUS.map(s =>
+      `<option value="${esc(s)}"${s === x.status ? " selected" : ""}>${esc(s)}</option>`
+    ).join("");
+
+    return `<tr class="${cls}" data-id="${x.id}">
+      <td class="c">${i + 1}</td>
+      <td>${esc(x.activity)}</td>
+      <td>${esc(x.tipe || "Other")}</td>
+      <td>${esc(x.pic)}</td>
+      <td class="c">${fmt(x.deadline)}${isOverdue ? '<span class="badge-late">Lewat</span>' : ""}</td>
+      <td class="c"><select class="sts" aria-label="Ubah status">${opts}</select></td>
+      <td>${esc(x.keterangan)}</td>
+    </tr>`;
+  }).join("");
+
+  $("info").textContent = `Menampilkan ${rows.length} dari ${data.length} pekerjaan`;
+  gambarChart(rows);
+}
+
+$("tb").onclick = e => {
+  if (e.target.closest("select")) return;
+  const tr = e.target.closest("tr");
+  if (!tr) return;
+  sel = Number(tr.dataset.id);
+  const x = data.find(v => v.id === sel);
+  if (!x) return;
+  $("act").value = x.activity;
+  $("tipe").value = x.tipe || "Other";
+  $("pic").value = x.pic || "";
+  $("dl").value = x.deadline;
+  $("st").value = x.status;
+  $("ket").value = x.keterangan || "";
+  render();
+};
+
+$("tb").onchange = e => {
+  const s = e.target.closest("select.sts");
+  if (!s) return;
+  const tr = s.closest("tr");
+  const x = data.find(v => v.id === Number(tr?.dataset.id));
+  if (!x) return;
+  x.status = s.value;
+  simpanLS();
+  if (sel === x.id) $("st").value = x.status;
+  render();
+  pesan(`Status diubah menjadi ${x.status}.`);
+};
+
+isiOpsi($("tipe"), TIPE, false);
+isiOpsi($("st"), STATUS, false);
+isiOpsi($("fs"), STATUS, true);
+isiOpsi($("ft"), TIPE, true);
+$("dl").value = hariIni();
+muat();
+render();
+</script>
+</body>
+</html>
