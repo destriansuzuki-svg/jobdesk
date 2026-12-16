@@ -163,7 +163,6 @@ td select.sts { width: auto; padding: 3px 6px; font-weight: 600; cursor: pointer
 </main>
 
 <script>
-// GANTI URL DI BAWAH DENGAN WEB APP URL GOOGLE APPS SCRIPT KAMU
 const API_URL = "https://script.google.com/macros/s/AKfycbwEABKLHHmuvaU12DyD6GPV15tz6aQqXlIQ7jihCy-t1S5a1PBk2D-maX25jo40VERV/exec";
 
 const STATUS = ["Open", "Delay", "Close"];
@@ -219,7 +218,11 @@ async function apiGet(action = "list") {
   if (!API_URL.startsWith("https://script.google.com/")) {
     throw new Error("API_URL belum diisi dengan Web App URL Apps Script.");
   }
-  const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`);
+  const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`, {
+    method: "GET",
+    redirect: "follow"
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} saat mengambil data.`);
   const json = await res.json();
   if (!json.ok) throw new Error(json.error || "Gagal mengambil data.");
   return json.data || [];
@@ -231,9 +234,11 @@ async function apiPost(payload) {
   }
   const res = await fetch(API_URL, {
     method: "POST",
+    redirect: "follow",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   });
+  if (!res.ok) throw new Error(`HTTP ${res.status} saat menyimpan data.`);
   const json = await res.json();
   if (!json.ok) throw new Error(json.error || "Gagal menyimpan data.");
   return json;
