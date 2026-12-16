@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kontrol Pekerjaan</title>
+<title>Kontrol Pekerjaan (Spreadsheet)</title>
 <style>
 :root {
   --bg: #f3f5f9; --card: #ffffff; --tx: #1f2937; --mu: #6b7280;
@@ -56,9 +56,10 @@ button {
   font: inherit; font-weight: 600; cursor: pointer;
   background: var(--soft); color: var(--softtx);
 }
-button:hover { background: var(--soft2); }
+button:hover:not(:disabled) { background: var(--soft2); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
 button.p { background: var(--bl); color: #fff; }
-button.p:hover { background: var(--bl2); }
+button.p:hover:not(:disabled) { background: var(--bl2); }
 button.d { background: var(--dan); color: var(--dantx); }
 button.k { padding: 5px 10px; font-size: 12px; }
 #pesan { color: var(--ok); font-weight: 600; font-size: 12px; min-height: 18px; margin-top: 8px; }
@@ -91,7 +92,7 @@ td select.sts { width: auto; padding: 3px 6px; font-weight: 600; cursor: pointer
 <body>
 <header>
   <h1>Kontrol Pekerjaan</h1>
-  <p>Catat, pantau, dan filter pekerjaan berdasarkan rentang deadline</p>
+  <p>Catat, pantau, dan filter pekerjaan tersinkronisasi dengan Google Sheets</p>
 </header>
 
 <main>
@@ -99,18 +100,19 @@ td select.sts { width: auto; padding: 3px 6px; font-weight: 600; cursor: pointer
     <section class="card">
       <h2>Input Pekerjaan</h2>
       <div class="grid">
-        <div class="s2"><label for="act">Activity / Nama Pekerjaan</label><input id="act" placeholder="Contoh: Trial filter booth / update dokumen"></div>
+        <div class="s2"><label for="act">Activity / Nama Pekerjaan</label><input id="act" placeholder="Nama project atau pekerjaan"></div>
         <div><label for="pic">PIC</label><input id="pic" placeholder="Nama PIC"></div>
         <div><label for="tipe">Type Pekerjaan</label><select id="tipe"></select></div>
         <div><label for="dl">Deadline</label><input id="dl" type="date"></div>
         <div><label for="st">Status</label><select id="st"></select></div>
-        <div class="s3"><label for="ket">Keterangan</label><input id="ket" placeholder="Catatan tambahan atau progress"></div>
+        <div class="s3"><label for="ket">Keterangan</label><input id="ket" placeholder="Catatan tambahan"></div>
       </div>
       <div class="row" style="margin-top:16px">
         <button class="p" id="bSimpan">Simpan Baru</button>
         <button id="bUpdate">Update Terpilih</button>
         <button class="d" id="bHapus">Hapus Terpilih</button>
         <button id="bBersih">Bersihkan Form</button>
+        <button class="k" id="bRefresh">Refresh Data</button>
       </div>
       <div id="pesan" role="status" aria-live="polite"></div>
     </section>
@@ -140,9 +142,6 @@ td select.sts { width: auto; padding: 3px 6px; font-weight: 600; cursor: pointer
       <label for="fs">Status</label><select id="fs"></select>
       <label for="ft">Type</label><select id="ft"></select>
       <label for="q">Cari</label><input id="q" type="search" placeholder="Activity, PIC, keterangan...">
-      <button class="k" id="bExport">Export JSON</button>
-      <button class="k" id="bImport">Import JSON</button>
-      <input id="fImport" type="file" accept="application/json" hidden>
     </div>
     <div class="wrap">
       <table>
@@ -164,14 +163,16 @@ td select.sts { width: auto; padding: 3px 6px; font-weight: 600; cursor: pointer
 </main>
 
 <script>
+// GANTI URL DI BAWAH DENGAN WEB APP URL GOOGLE APPS SCRIPT KAMU
+const API_URL = "https://script.google.com/macros/s/AKfycbwEABKLHHmuvaU12DyD6GPV15tz6aQqXlIQ7jihCy-t1S5a1PBk2D-maX25jo40VERV/exec";
+
 const STATUS = ["Open", "Delay", "Close"];
 const TIPE = ["New Model", "ECN/CCN", "PACS", "Claim", "Project", "Trial", "ISOS/CIS/Dokumen", "Other"];
 const WARNA = { Open: "#ffc504", Delay: "#ff4646", Close: "#22c55e" };
-const KEY = "kontrol_pekerjaan_v2";
-const LEGACY_KEY = "daftar_pekerjaan_v1";
 
 let data = [];
 let sel = null;
+let busy = false;
 let pesanTimer = null;
 
 const $ = id => document.getElementById(id);
@@ -182,39 +183,17 @@ const fmt = d => d ? d.split("-").reverse().join("-") : "";
 const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const hariIni = () => iso(new Date());
 
-function normalisasiItem(raw, idx = 0) {
-  const tipe = raw.tipe === "PCCS" ? "PACS" : (TIPE.includes(raw.tipe) ? raw.tipe : "Other");
-  const status = STATUS.includes(raw.status) ? raw.status : "Open";
-  return {
-    id: Number(raw.id) || (Date.now() + idx),
-    activity: String(raw.activity || "").trim(),
-    pic: String(raw.pic || "").trim(),
-    deadline: String(raw.deadline || hariIni()),
-    status,
-    keterangan: String(raw.keterangan || "").trim(),
-    tipe
-  };
+function setBusy(state) {
+  busy = state;
+  document.querySelectorAll("button").forEach(b => { b.disabled = state; });
 }
 
-function muat() {
-  try {
-    let raw = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (!Array.isArray(raw)) {
-      raw = JSON.parse(localStorage.getItem(LEGACY_KEY) || "[]");
-    }
-    data = Array.isArray(raw) ? raw.map(normalisasiItem).filter(x => x.activity) : [];
-    simpanLS();
-  } catch (e) {
-    data = [];
-  }
-}
-
-function simpanLS() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(data));
-  } catch (e) {
-    pesan("Gagal menyimpan ke penyimpanan lokal browser.");
-  }
+function pesan(t, isErr = false) {
+  const el = $("pesan");
+  el.style.color = isErr ? "#dc2626" : "var(--ok)";
+  el.textContent = t;
+  clearTimeout(pesanTimer);
+  pesanTimer = setTimeout(() => { el.textContent = ""; }, 3500);
 }
 
 function isiOpsi(el, list, semua) {
@@ -222,25 +201,64 @@ function isiOpsi(el, list, semua) {
     list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
 }
 
-function pesan(t) {
-  $("pesan").textContent = t;
-  clearTimeout(pesanTimer);
-  pesanTimer = setTimeout(() => { $("pesan").textContent = ""; }, 3000);
+function normalisasiItem(raw, idx = 0) {
+  const tipe = raw.tipe === "PCCS" ? "PACS" : (TIPE.includes(raw.tipe) ? raw.tipe : "Other");
+  const status = STATUS.includes(raw.status) ? raw.status : "Open";
+  return {
+    id: Number(raw.id) || (Date.now() + idx),
+    activity: String(raw.activity || "").trim(),
+    pic: String(raw.pic || "").trim(),
+    deadline: String(raw.deadline || hariIni()).slice(0, 10),
+    status,
+    keterangan: String(raw.keterangan || "").trim(),
+    tipe
+  };
+}
+
+async function apiGet(action = "list") {
+  if (!API_URL.startsWith("https://script.google.com/")) {
+    throw new Error("API_URL belum diisi dengan Web App URL Apps Script.");
+  }
+  const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`);
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || "Gagal mengambil data.");
+  return json.data || [];
+}
+
+async function apiPost(payload) {
+  if (!API_URL.startsWith("https://script.google.com/")) {
+    throw new Error("API_URL belum diisi dengan Web App URL Apps Script.");
+  }
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || "Gagal menyimpan data.");
+  return json;
+}
+
+async function muatData(silent = false) {
+  setBusy(true);
+  try {
+    const raw = await apiGet("list");
+    data = raw.map(normalisasiItem).filter(x => x.activity);
+    if (sel !== null && !data.some(x => x.id === sel)) sel = null;
+    render();
+    if (!silent) pesan("Data tersinkronisasi dari Google Sheets.");
+  } catch (err) {
+    pesan(err.message, true);
+  } finally {
+    setBusy(false);
+  }
 }
 
 function ambilForm() {
   const activity = $("act").value.trim();
   const deadline = $("dl").value;
-  if (!activity) {
-    alert("Activity wajib diisi.");
-    $("act").focus();
-    return null;
-  }
-  if (!deadline) {
-    alert("Deadline wajib diisi.");
-    $("dl").focus();
-    return null;
-  }
+  if (!activity) { alert("Activity wajib diisi."); $("act").focus(); return null; }
+  if (!deadline) { alert("Deadline wajib diisi."); $("dl").focus(); return null; }
   return {
     activity,
     pic: $("pic").value.trim(),
@@ -262,43 +280,63 @@ function bersih() {
   render();
 }
 
-$("bSimpan").onclick = () => {
+$("bSimpan").onclick = async () => {
+  if (busy) return;
   const d = ambilForm();
   if (!d) return;
-  data.push({ id: Date.now(), ...d });
-  simpanLS();
-  bersih();
-  pesan("Data baru tersimpan.");
-};
-
-$("bUpdate").onclick = () => {
-  if (sel === null) {
-    alert("Pilih dulu baris data di tabel yang ingin diperbarui.");
-    return;
-  }
-  const d = ambilForm();
-  if (!d) return;
-  const i = data.findIndex(x => x.id === sel);
-  if (i >= 0) data[i] = { id: sel, ...d };
-  simpanLS();
-  bersih();
-  pesan("Data berhasil diperbarui.");
-};
-
-$("bHapus").onclick = () => {
-  if (sel === null) {
-    alert("Pilih dulu baris data di tabel yang ingin dihapus.");
-    return;
-  }
-  if (confirm("Yakin ingin menghapus data terpilih?")) {
-    data = data.filter(x => x.id !== sel);
-    simpanLS();
+  setBusy(true);
+  try {
+    const item = { id: Date.now(), ...d };
+    await apiPost({ action: "create", item });
+    data.push(item);
     bersih();
-    pesan("Data berhasil dihapus.");
+    pesan("Data baru tersimpan ke Google Sheets.");
+  } catch (err) {
+    pesan(err.message, true);
+  } finally {
+    setBusy(false);
+  }
+};
+
+$("bUpdate").onclick = async () => {
+  if (busy) return;
+  if (sel === null) { alert("Pilih dulu baris data di tabel yang ingin diperbarui."); return; }
+  const d = ambilForm();
+  if (!d) return;
+  setBusy(true);
+  try {
+    const item = { id: sel, ...d };
+    await apiPost({ action: "update", item });
+    const i = data.findIndex(x => x.id === sel);
+    if (i >= 0) data[i] = item;
+    bersih();
+    pesan("Data berhasil diperbarui di Google Sheets.");
+  } catch (err) {
+    pesan(err.message, true);
+  } finally {
+    setBusy(false);
+  }
+};
+
+$("bHapus").onclick = async () => {
+  if (busy) return;
+  if (sel === null) { alert("Pilih dulu baris data di tabel yang ingin dihapus."); return; }
+  if (!confirm("Yakin ingin menghapus data terpilih dari Google Sheets?")) return;
+  setBusy(true);
+  try {
+    await apiPost({ action: "delete", id: sel });
+    data = data.filter(x => x.id !== sel);
+    bersih();
+    pesan("Data berhasil dihapus dari Google Sheets.");
+  } catch (err) {
+    pesan(err.message, true);
+  } finally {
+    setBusy(false);
   }
 };
 
 $("bBersih").onclick = bersih;
+$("bRefresh").onclick = () => muatData(false);
 
 function cekRentang(el) {
   if ($("dari").value && $("sampai").value && $("dari").value > $("sampai").value) {
@@ -330,37 +368,6 @@ $("bReset").onclick = () => {
 $("fs").onchange = $("ft").onchange = () => render();
 $("q").oninput = () => render();
 
-$("bExport").onclick = () => {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `kontrol-pekerjaan-${hariIni()}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  pesan("Data berhasil di-export ke JSON.");
-};
-
-$("bImport").onclick = () => $("fImport").click();
-$("fImport").onchange = async e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const parsed = JSON.parse(await file.text());
-    if (!Array.isArray(parsed)) throw new Error("Format tidak sesuai");
-    const masuk = parsed.map(normalisasiItem).filter(x => x.activity);
-    data = masuk;
-    sel = null;
-    simpanLS();
-    render();
-    pesan(`Berhasil mengimpor ${masuk.length} data.`);
-  } catch (err) {
-    alert("File JSON tidak valid.");
-  } finally {
-    e.target.value = "";
-  }
-};
-
 function dalamRentang(x) {
   return (!$("dari").value || x.deadline >= $("dari").value) &&
          (!$("sampai").value || x.deadline <= $("sampai").value);
@@ -383,17 +390,14 @@ function getFilteredRows() {
       (ft === "Semua" || x.tipe === ft) &&
       cocokPencarian(x)
     )
-    .sort((a, b) => a.deadline.localeCompare(b.deadline) || a.id - b.id);
+    .sort((a, b) => a.deadline.localeCompare(b.deadline) || Number(a.id) - Number(b.id));
 }
 
 function gambarChart(rows) {
   const jml = {};
   STATUS.forEach(s => { jml[s] = rows.filter(x => x.status === s).length; });
   const total = rows.length;
-  const d = $("dari").value;
-  const s = $("sampai").value;
-  const fs = $("fs").value;
-  const ft = $("ft").value;
+  const d = $("dari").value, s = $("sampai").value, fs = $("fs").value, ft = $("ft").value;
 
   let infoText = d && s ? `Rentang: ${fmt(d)} s/d ${fmt(s)}`
     : d ? `Mulai tanggal ${fmt(d)}`
@@ -477,7 +481,7 @@ $("tb").onclick = e => {
   const tr = e.target.closest("tr");
   if (!tr) return;
   sel = Number(tr.dataset.id);
-  const x = data.find(v => v.id === sel);
+  const x = data.find(v => Number(v.id) === sel);
   if (!x) return;
   $("act").value = x.activity;
   $("tipe").value = x.tipe || "Other";
@@ -488,17 +492,27 @@ $("tb").onclick = e => {
   render();
 };
 
-$("tb").onchange = e => {
+$("tb").onchange = async e => {
   const s = e.target.closest("select.sts");
-  if (!s) return;
+  if (!s || busy) return;
   const tr = s.closest("tr");
-  const x = data.find(v => v.id === Number(tr?.dataset.id));
+  const id = Number(tr?.dataset.id);
+  const x = data.find(v => Number(v.id) === id);
   if (!x) return;
-  x.status = s.value;
-  simpanLS();
-  if (sel === x.id) $("st").value = x.status;
-  render();
-  pesan(`Status diubah menjadi ${x.status}.`);
+  const statusBaru = s.value;
+  setBusy(true);
+  try {
+    await apiPost({ action: "updateStatus", id, status: statusBaru });
+    x.status = statusBaru;
+    if (sel === id) $("st").value = statusBaru;
+    render();
+    pesan(`Status diubah menjadi ${statusBaru}.`);
+  } catch (err) {
+    s.value = x.status;
+    pesan(err.message, true);
+  } finally {
+    setBusy(false);
+  }
 };
 
 isiOpsi($("tipe"), TIPE, false);
@@ -506,8 +520,8 @@ isiOpsi($("st"), STATUS, false);
 isiOpsi($("fs"), STATUS, true);
 isiOpsi($("ft"), TIPE, true);
 $("dl").value = hariIni();
-muat();
 render();
+muatData(true);
 </script>
 </body>
 </html>
