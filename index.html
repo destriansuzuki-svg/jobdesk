@@ -4,224 +4,835 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kontrol Pekerjaan (Spreadsheet)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #f3f5f9; --card: #ffffff; --tx: #1f2937; --mu: #6b7280;
-  --bl: #2563eb; --bl2: #1d4ed8; --ln: #e5e7eb;
-  --soft: #eef2ff; --softtx: #1e40af; --soft2: #dbe4ff;
-  --late: #fee2e2; --close: #dcfce7; --delay: #fef3c7;
-  --warnbg: #fffbeb; --warntx: #b45309;
-  --dan: #fee2e2; --dantx: #b91c1c; --dan2: #fecaca;
-  --in: #ffffff; --th: #eef1f7; --ok: #15803d;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --card-subtle: #f8fafc;
+  --tx: #0f172a;
+  --tx2: #334155;
+  --mu: #64748b;
+  --bl: #2563eb;
+  --bl2: #1d4ed8;
+  --bl-soft: rgba(37, 99, 235, 0.1);
+  --ln: #e2e8f0;
+  --ln2: #cbd5e1;
+  --soft: #eef2ff;
+  --softtx: #1e40af;
+  --soft2: #e0e7ff;
+  --late: #fef2f2;
+  --late-border: #fecaca;
+  --close: #f0fdf4;
+  --delay: #fffbeb;
+  --warnbg: #fef3c7;
+  --warntx: #b45309;
+  --dan: #fee2e2;
+  --dantx: #b91c1c;
+  --dan2: #fecaca;
+  --in: #ffffff;
+  --th: #f8fafc;
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.22);
+  --radius: 14px;
+  --radius-sm: 9px;
   color-scheme: light;
 }
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f172a; --card: #1e293b; --tx: #e5e7eb; --mu: #94a3b8;
-    --bl: #3b82f6; --bl2: #2563eb; --ln: #334155;
-    --soft: #27344d; --softtx: #bfdbfe; --soft2: #33425f;
-    --late: #4c1d24; --close: #14391f; --delay: #473a12;
-    --warnbg: #45270b; --warntx: #fcd34d;
-    --dan: #4c1d24; --dantx: #fca5a5; --dan2: #63262f;
-    --in: #0f172a; --th: #273449; --ok: #4ade80;
+    --bg: #0b1120;
+    --card: #131c31;
+    --card-subtle: #19233c;
+    --tx: #f1f5f9;
+    --tx2: #cbd5e1;
+    --mu: #94a3b8;
+    --bl: #3b82f6;
+    --bl2: #2563eb;
+    --bl-soft: rgba(59, 130, 246, 0.16);
+    --ln: #23304a;
+    --ln2: #334155;
+    --soft: #1e2b47;
+    --softtx: #93c5fd;
+    --soft2: #273759;
+    --late: rgba(220, 38, 38, 0.14);
+    --late-border: rgba(248, 113, 113, 0.3);
+    --close: rgba(34, 197, 94, 0.11);
+    --delay: rgba(245, 158, 11, 0.13);
+    --warnbg: rgba(245, 158, 11, 0.2);
+    --warntx: #fcd34d;
+    --dan: rgba(239, 68, 68, 0.18);
+    --dantx: #fca5a5;
+    --dan2: rgba(239, 68, 68, 0.28);
+    --in: #0f172a;
+    --th: #18233c;
+    --ok: #4ade80;
+    --ok-bg: rgba(34, 197, 94, 0.18);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 24px 40px -12px rgba(0, 0, 0, 0.55);
     color-scheme: dark;
   }
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
-  background: var(--bg); color: var(--tx);
-  font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-}
-header {
-  background: var(--bl); color: #fff; padding: 14px 24px;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-}
-header h1 { margin: 0; font-size: 22px; }
-header p { margin: 2px 0 0; color: #dbeafe; font-size: 13px; }
-.h-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
-.pill {
-  background: rgba(255,255,255,0.16); color: #fff; padding: 4px 10px;
-  border-radius: 999px; font-weight: 600;
-}
-main { padding: 14px 20px 28px; max-width: 1440px; margin: auto; }
-.kpis {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px; margin-bottom: 14px;
-}
-@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } }
-.kpi {
-  background: var(--card); border: 1px solid var(--ln); border-radius: 8px;
-  padding: 12px 14px; border-left: 4px solid var(--bl);
-}
-.kpi.open { border-left-color: #eab308; }
-.kpi.delay { border-left-color: #ef4444; }
-.kpi.close { border-left-color: #22c55e; }
-.kpi.late { border-left-color: #dc2626; }
-.kpi small { color: var(--mu); font-size: 12px; display: block; }
-.kpi strong { font-size: 22px; line-height: 1.25; margin-top: 2px; display: block; }
 
-.top { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; }
-@media (max-width: 980px) { .top { grid-template-columns: 1fr; } }
-.card { background: var(--card); border: 1px solid var(--ln); border-radius: 8px; padding: 14px 18px; }
-.card h2 { margin: 0 0 10px; font-size: 16px; }
-.card h3 { margin: 14px 0 8px; font-size: 13px; color: var(--mu); text-transform: uppercase; letter-spacing: 0.03em; }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font: 14px/1.5 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header */
+header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+  color: #fff;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 20px rgba(30, 58, 138, 0.18);
+}
+.header-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.brand-icon svg { width: 22px; height: 22px; }
+header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+header p {
+  margin: 2px 0 0;
+  color: #dbeafe;
+  font-size: 13px;
+}
+.h-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.pill {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+}
+
+/* Main Container */
+main {
+  padding: 20px 24px 36px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 640px) {
+  header { padding: 14px 16px; }
+  main { padding: 14px 14px 28px; }
+}
+
+/* KPI Cards */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+@media (max-width: 1024px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--ln);
+  border-radius: var(--radius);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+.kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.kpi::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--bl);
+}
+.kpi.open::before { background: #eab308; }
+.kpi.delay::before { background: #f97316; }
+.kpi.close::before { background: #22c55e; }
+.kpi.late::before { background: #ef4444; }
+
+.kpi small {
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 500;
+  display: block;
+}
+.kpi strong {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: 4px;
+  display: block;
+}
+.kpi-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--bl-soft);
+  color: var(--bl);
+}
+.kpi.open .kpi-ico { background: rgba(234, 179, 8, 0.14); color: #ca8a04; }
+.kpi.delay .kpi-ico { background: rgba(249, 115, 22, 0.14); color: #ea580c; }
+.kpi.close .kpi-ico { background: rgba(34, 197, 94, 0.14); color: #16a34a; }
+.kpi.late .kpi-ico { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+.kpi-ico svg { width: 19px; height: 19px; }
+
+/* Top Two-Column Grid */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+}
+@media (max-width: 1024px) { .top { grid-template-columns: 1fr; } }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--ln);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+@media (max-width: 640px) { .card { padding: 16px; } }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ln);
+}
+.card-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-head h2 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--bl);
+}
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mu);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Form Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 14px;
+}
 .grid .s2 { grid-column: span 2; }
 .grid .s3 { grid-column: span 3; }
-@media (max-width: 560px) {
-  .grid { grid-template-columns: 1fr; }
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; gap: 10px; }
   .grid .s2, .grid .s3 { grid-column: auto; }
 }
-label { display: block; font-size: 12px; color: var(--mu); margin: 8px 0 3px; }
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tx2);
+  margin: 0 0 5px;
+}
 input, select {
-  width: 100%; padding: 7px 9px; border: 1px solid var(--ln);
-  border-radius: 4px; background: var(--in); color: var(--tx); font: inherit;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--ln2);
+  border-radius: var(--radius-sm);
+  background: var(--in);
+  color: var(--tx);
+  font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-input:focus, select:focus { outline: 2px solid var(--bl); outline-offset: -1px; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input::placeholder { color: var(--mu); opacity: 0.75; }
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--bl);
+  box-shadow: 0 0 0 3px var(--bl-soft);
+}
+
+/* Buttons */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+}
 button {
-  border: 0; border-radius: 4px; padding: 8px 14px;
-  font: inherit; font-weight: 600; cursor: pointer;
-  background: var(--soft); color: var(--softtx);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 9px 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--soft);
+  color: var(--softtx);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
 }
-button:hover:not(:disabled) { background: var(--soft2); }
+button:hover:not(:disabled) {
+  background: var(--soft2);
+  transform: translateY(-1px);
+}
+button:active:not(:disabled) { transform: translateY(0); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
-button.p { background: var(--bl); color: #fff; }
-button.p:hover:not(:disabled) { background: var(--bl2); }
-button.d { background: var(--dan); color: var(--dantx); }
+
+button.p {
+  background: var(--bl);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+button.p:hover:not(:disabled) {
+  background: var(--bl2);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.32);
+}
+button.ghost {
+  background: var(--card-subtle);
+  color: var(--tx2);
+  border-color: var(--ln2);
+}
+button.ghost:hover:not(:disabled) {
+  background: var(--ln);
+}
+button.d {
+  background: var(--dan);
+  color: var(--dantx);
+}
 button.d:hover:not(:disabled) { background: var(--dan2); }
-button.k { padding: 5px 10px; font-size: 12px; }
-#pesan { color: var(--ok); font-weight: 600; font-size: 12px; min-height: 18px; margin-top: 8px; }
+button.k {
+  padding: 6px 11px;
+  font-size: 12px;
+  border-radius: 7px;
+}
 
-.chart { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: center; }
-.leg div { margin: 6px 0; }
-.leg b { display: flex; align-items: center; gap: 8px; }
-.leg i { width: 14px; height: 14px; border-radius: 2px; display: inline-block; }
-.leg small { color: var(--mu); }
+#pesan {
+  color: var(--ok);
+  font-weight: 600;
+  font-size: 12.5px;
+  min-height: 20px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+}
 
-.recap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+/* Chart & Recap */
+.chart-wrap {
+  background: var(--card-subtle);
+  border: 1px solid var(--ln);
+  border-radius: 11px;
+  padding: 14px;
+}
+.chart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  justify-content: center;
+}
+.leg {
+  flex: 1;
+  min-width: 155px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.leg-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+.leg-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.leg i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.leg small {
+  color: var(--mu);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.recap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
 @media (max-width: 600px) { .recap-grid { grid-template-columns: 1fr; } }
-.recap-box { border: 1px solid var(--ln); border-radius: 6px; padding: 8px 10px; max-height: 155px; overflow-y: auto; }
-.recap-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--ln); font-size: 12px; gap: 8px; }
+
+.recap-box {
+  background: var(--card-subtle);
+  border: 1px solid var(--ln);
+  border-radius: 11px;
+  padding: 11px 13px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+.recap-row {
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--ln2);
+  font-size: 12.5px;
+}
 .recap-row:last-child { border-bottom: 0; }
-.recap-tag { font-weight: 600; white-space: nowrap; }
+.recap-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.recap-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recap-tag {
+  font-weight: 700;
+  font-size: 11.5px;
+  background: var(--soft);
+  color: var(--softtx);
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.recap-bar {
+  height: 4px;
+  background: var(--ln);
+  border-radius: 999px;
+  margin-top: 5px;
+  overflow: hidden;
+}
+.recap-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--bl);
+  border-radius: 999px;
+}
 
-.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 8px; }
-.bar label { margin: 0; display: inline; }
-.bar input, .bar select { width: auto; }
-.chk { display: inline-flex !important; align-items: center; gap: 5px; font-size: 12px; color: var(--tx) !important; cursor: pointer; }
-.chk input { width: auto; margin: 0; }
+/* Filter Bars */
+.filter-panel {
+  background: var(--card-subtle);
+  border: 1px solid var(--ln);
+  border-radius: 11px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+}
+.bar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bar label {
+  margin: 0;
+  display: inline;
+  font-size: 12px;
+  color: var(--mu);
+}
+.bar input, .bar select {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  border-radius: 7px;
+}
+.bar input[type="search"] {
+  min-width: 210px;
+}
+@media (max-width: 640px) {
+  .bar input[type="search"] { width: 100%; min-width: 0; }
+}
+.chk {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tx2) !important;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--card);
+  border: 1px solid var(--ln2);
+}
+.chk input { width: auto; margin: 0; accent-color: var(--bl); }
 
-.wrap { overflow-x: auto; max-height: 460px; overflow-y: auto; }
-table { border-collapse: collapse; width: 100%; min-width: 900px; }
-th { background: var(--th); text-align: left; padding: 8px; position: sticky; top: 0; z-index: 1; font-size: 12px; }
-td { padding: 7px 8px; border-bottom: 1px solid var(--ln); }
+/* Table */
+.wrap {
+  overflow-x: auto;
+  max-height: 500px;
+  overflow-y: auto;
+  border: 1px solid var(--ln);
+  border-radius: 11px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 920px;
+}
+th {
+  background: var(--th);
+  color: var(--tx2);
+  text-align: left;
+  padding: 11px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--ln2);
+}
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ln);
+  vertical-align: middle;
+  font-size: 13.5px;
+}
+tbody tr {
+  transition: background-color 0.12s ease;
+}
+tbody tr:hover {
+  filter: brightness(0.98);
+}
 tr.late { background: var(--late); }
 tr.close { background: var(--close); }
 tr.delay { background: var(--delay); }
+
 .c { text-align: center; }
+.act-title { font-weight: 600; color: var(--tx); }
+.type-chip {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--card-subtle);
+  border: 1px solid var(--ln2);
+  color: var(--tx2);
+  white-space: nowrap;
+}
 .badge-late, .badge-soon {
-  display: inline-block; margin-left: 6px; padding: 1px 6px;
-  font-size: 11px; font-weight: 700; border-radius: 999px;
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: 999px;
+  vertical-align: middle;
 }
 .badge-late { background: #dc2626; color: #fff; }
 .badge-soon { background: var(--warnbg); color: var(--warntx); border: 1px solid currentColor; }
-td select.sts { width: auto; padding: 3px 6px; font-weight: 600; cursor: pointer; }
 
-.act-btns { display: inline-flex; gap: 5px; justify-content: center; align-items: center; }
+td select.sts {
+  width: auto;
+  padding: 5px 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.act-btns {
+  display: inline-flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+}
 .btn-ico {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 4px 8px; font-size: 12px; border-radius: 4px; white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+  white-space: nowrap;
 }
 .btn-ico svg { width: 13px; height: 13px; flex-shrink: 0; }
 
 /* Modal Edit / Revisi */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-  display: none; align-items: center; justify-content: center;
-  padding: 16px; z-index: 50;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
 }
 .modal-backdrop.show { display: flex; }
 .modal-card {
-  background: var(--card); border: 1px solid var(--ln); border-radius: 10px;
-  width: 100%; max-width: 640px; padding: 18px 20px;
-  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
-  animation: popIn 0.14s ease-out;
+  background: var(--card);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 640px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow-lg);
+  animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes popIn {
-  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .modal-head {
-  display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 1px solid var(--ln); padding-bottom: 10px; margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ln);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
 }
-.modal-head h2 { margin: 0; font-size: 17px; }
+.modal-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
 .modal-close {
-  background: transparent; color: var(--mu); font-size: 20px;
-  padding: 2px 8px; line-height: 1;
+  background: var(--card-subtle);
+  color: var(--mu);
+  font-size: 18px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  line-height: 1;
 }
 .modal-close:hover:not(:disabled) { background: var(--soft); color: var(--tx); }
 .modal-foot {
-  display: flex; justify-content: flex-end; gap: 8px;
-  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--ln);
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ln);
 }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ln2); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--mu); }
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>Kontrol Pekerjaan</h1>
-    <p>Catat, pantau, rekap, dan ekspor pekerjaan tersinkronisasi dengan Google Sheets</p>
-  </div>
-  <div class="h-meta">
-    <span class="pill" id="syncStatus">Siap</span>
-    <span class="pill" id="lastSync">Belum tersinkron</span>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Kontrol Pekerjaan</h1>
+        <p>Catat, pantau, rekap, dan ekspor pekerjaan tersinkronisasi dengan Google Sheets</p>
+      </div>
+    </div>
+    <div class="h-meta">
+      <span class="pill"><span class="pill-dot"></span><span id="syncStatus">Siap</span></span>
+      <span class="pill" id="lastSync">Belum tersinkron</span>
+    </div>
   </div>
 </header>
 
 <main>
   <section class="kpis" aria-label="Ringkasan status pekerjaan">
-    <div class="kpi"><small>Total Terfilter</small><strong id="kTotal">0</strong></div>
-    <div class="kpi open"><small>Open</small><strong id="kOpen">0</strong></div>
-    <div class="kpi delay"><small>Delay</small><strong id="kDelay">0</strong></div>
-    <div class="kpi close"><small>Close</small><strong id="kClose">0</strong></div>
-    <div class="kpi late"><small>Lewat Deadline</small><strong id="kLate">0</strong></div>
+    <div class="kpi">
+      <div><small>Total Terfilter</small><strong id="kTotal">0</strong></div>
+      <div class="kpi-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      </div>
+    </div>
+    <div class="kpi open">
+      <div><small>Open</small><strong id="kOpen">0</strong></div>
+      <div class="kpi-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      </div>
+    </div>
+    <div class="kpi delay">
+      <div><small>Delay</small><strong id="kDelay">0</strong></div>
+      <div class="kpi-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+    </div>
+    <div class="kpi close">
+      <div><small>Close</small><strong id="kClose">0</strong></div>
+      <div class="kpi-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+    </div>
+    <div class="kpi late">
+      <div><small>Lewat Deadline</small><strong id="kLate">0</strong></div>
+      <div class="kpi-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+    </div>
   </section>
 
   <div class="top">
     <section class="card">
-      <h2>Input Pekerjaan Baru</h2>
+      <div class="card-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Input Pekerjaan Baru
+        </h2>
+        <button class="k ghost" id="bRefresh" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh Data
+        </button>
+      </div>
       <div class="grid">
-        <div class="s2"><label for="act">Activity / Nama Pekerjaan</label><input id="act" placeholder="Nama project, trial, atau pekerjaan"></div>
+        <div class="s2">
+          <label for="act">Activity / Nama Pekerjaan</label>
+          <input id="act" placeholder="Nama project, trial, atau pekerjaan">
+        </div>
         <div>
           <label for="pic">PIC</label>
           <input id="pic" list="picList" placeholder="Nama PIC">
           <datalist id="picList"></datalist>
         </div>
-        <div><label for="tipe">Type Pekerjaan</label><select id="tipe"></select></div>
-        <div><label for="dl">Deadline</label><input id="dl" type="date"></div>
-        <div><label for="st">Status</label><select id="st"></select></div>
-        <div class="s3"><label for="ket">Keterangan</label><input id="ket" placeholder="Catatan tambahan / progres"></div>
+        <div>
+          <label for="tipe">Type Pekerjaan</label>
+          <select id="tipe"></select>
+        </div>
+        <div>
+          <label for="dl">Deadline</label>
+          <input id="dl" type="date">
+        </div>
+        <div>
+          <label for="st">Status</label>
+          <select id="st"></select>
+        </div>
+        <div class="s3">
+          <label for="ket">Keterangan</label>
+          <input id="ket" placeholder="Catatan tambahan / progres">
+        </div>
       </div>
       <div class="row" style="margin-top:16px">
-        <button class="p" id="bSimpan">Simpan Baru</button>
-        <button id="bBersih">Bersihkan Form</button>
-        <button class="k" id="bRefresh" style="margin-left:auto">Refresh Data</button>
+        <button class="p" id="bSimpan" type="button">Simpan Baru</button>
+        <button class="ghost" id="bBersih" type="button">Bersihkan Form</button>
       </div>
       <div id="pesan" role="status" aria-live="polite"></div>
     </section>
 
     <section class="card">
-      <h2>Persentase & Rekap Pekerjaan</h2>
-      <div id="cinfo" style="color:var(--mu);font-size:12px;margin-bottom:6px"></div>
-      <div class="chart">
-        <svg id="pie" width="180" height="180" viewBox="0 0 200 200" role="img" aria-label="Diagram persentase status pekerjaan"></svg>
-        <div class="leg" id="leg"></div>
+      <div class="card-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          Persentase & Rekap Pekerjaan
+        </h2>
       </div>
-      <div id="total" style="font-weight:600;margin-top:6px;font-size:13px"></div>
+      <div id="cinfo" style="color:var(--mu);font-size:12px;margin-bottom:10px"></div>
+      <div class="chart-wrap">
+        <div class="chart">
+          <svg id="pie" width="175" height="175" viewBox="0 0 200 200" role="img" aria-label="Diagram persentase status pekerjaan"></svg>
+          <div class="leg" id="leg"></div>
+        </div>
+      </div>
+      <div id="total" style="font-weight:700;margin-top:10px;font-size:13px;color:var(--tx2)"></div>
       <div class="recap-grid">
         <div class="recap-box">
           <h3>Rekap per PIC</h3>
@@ -235,37 +846,49 @@ td select.sts { width: auto; padding: 3px 6px; font-weight: 600; cursor: pointer
     </section>
   </div>
 
-  <section class="card" style="margin-top:14px">
-    <h2>Daftar Pekerjaan</h2>
-    <div class="bar">
-      <b style="font-size:12px">Rentang Deadline</b>
-      <label for="dari">Dari</label><input id="dari" type="date">
-      <label for="sampai">Sampai</label><input id="sampai" type="date">
-      <button class="k" id="bBulan">Bulan Ini</button>
-      <button class="k" id="bLewat">Hanya Lewat Deadline</button>
-      <button class="k" id="bReset">Reset Filter</button>
-      <span id="info" style="margin-left:auto;color:var(--mu);font-size:12px"></span>
+  <section class="card" style="margin-top:18px">
+    <div class="card-head">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Daftar Pekerjaan
+      </h2>
+      <span id="info" style="color:var(--mu);font-size:12.5px;font-weight:600"></span>
     </div>
-    <div class="bar">
-      <label for="fs">Status</label><select id="fs"></select>
-      <label for="ft">Type</label><select id="ft"></select>
-      <label for="fp">PIC</label><select id="fp"></select>
-      <label for="q">Cari</label><input id="q" type="search" placeholder="Activity, PIC, keterangan...">
-      <label class="chk"><input type="checkbox" id="autoSync"> Auto-refresh (5 mnt)</label>
-      <button class="k" id="bExport" style="margin-left:auto">Export CSV</button>
+
+    <div class="filter-panel">
+      <div class="bar">
+        <b style="font-size:12px;color:var(--tx2)">Rentang Deadline:</b>
+        <div class="bar-group"><label for="dari">Dari</label><input id="dari" type="date"></div>
+        <div class="bar-group"><label for="sampai">Sampai</label><input id="sampai" type="date"></div>
+        <button class="k ghost" id="bBulan" type="button">Bulan Ini</button>
+        <button class="k ghost" id="bLewat" type="button">Hanya Lewat Deadline</button>
+        <button class="k ghost" id="bReset" type="button">Reset Filter</button>
+      </div>
+      <div class="bar">
+        <div class="bar-group"><label for="fs">Status</label><select id="fs"></select></div>
+        <div class="bar-group"><label for="ft">Type</label><select id="ft"></select></div>
+        <div class="bar-group"><label for="fp">PIC</label><select id="fp"></select></div>
+        <div class="bar-group" style="flex:1;min-width:200px"><label for="q">Cari</label><input id="q" type="search" placeholder="Activity, PIC, keterangan..."></div>
+        <label class="chk"><input type="checkbox" id="autoSync"> Auto-refresh (5 mnt)</label>
+        <button class="k" id="bExport" type="button" style="margin-left:auto">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
     </div>
+
     <div class="wrap">
       <table>
         <thead>
           <tr>
-            <th class="c">No</th>
+            <th class="c" style="width:52px">No</th>
             <th>Activity</th>
             <th>Type</th>
             <th>PIC</th>
             <th class="c">Deadline</th>
             <th class="c">Status</th>
             <th>Keterangan</th>
-            <th class="c">Aksi</th>
+            <th class="c" style="width:155px">Aksi</th>
           </tr>
         </thead>
         <tbody id="tb"></tbody>
@@ -309,7 +932,7 @@ td select.sts { width: auto; padding: 3px 6px; font-weight: 600; cursor: pointer
       </div>
     </div>
     <div class="modal-foot">
-      <button type="button" id="bBatalEdit">Batal</button>
+      <button type="button" class="ghost" id="bBatalEdit">Batal</button>
       <button type="button" class="p" id="bSimpanEdit">Simpan Perubahan</button>
     </div>
   </div>
@@ -320,7 +943,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwEABKLHHmuvaU12DyD6GPV
 
 const STATUS = ["Open", "Delay", "Close"];
 const TIPE = ["New Model", "ECN/CCN", "PACS", "Claim", "Project", "Trial", "ISOS/CIS/Dokumen", "Other"];
-const WARNA = { Open: "#ffc504", Delay: "#ff4646", Close: "#22c55e" };
+const WARNA = { Open: "#f59e0b", Delay: "#ef4444", Close: "#22c55e" };
 
 let data = [];
 let busy = false;
@@ -591,6 +1214,7 @@ $("bBulan").onclick = () => {
   onlyOverdue = false;
   $("bLewat").style.background = "";
   $("bLewat").style.color = "";
+  $("bLewat").style.borderColor = "";
   const n = new Date();
   $("dari").value = iso(new Date(n.getFullYear(), n.getMonth(), 1));
   $("sampai").value = iso(new Date(n.getFullYear(), n.getMonth() + 1, 0));
@@ -601,6 +1225,7 @@ $("bLewat").onclick = () => {
   onlyOverdue = !onlyOverdue;
   $("bLewat").style.background = onlyOverdue ? "#dc2626" : "";
   $("bLewat").style.color = onlyOverdue ? "#fff" : "";
+  $("bLewat").style.borderColor = onlyOverdue ? "#dc2626" : "";
   render();
 };
 
@@ -608,6 +1233,7 @@ $("bReset").onclick = () => {
   onlyOverdue = false;
   $("bLewat").style.background = "";
   $("bLewat").style.color = "";
+  $("bLewat").style.borderColor = "";
   $("dari").value = "";
   $("sampai").value = "";
   $("fs").value = "Semua";
@@ -673,6 +1299,7 @@ function renderKpi(rows) {
 }
 
 function renderRekap(rows) {
+  const total = rows.length || 1;
   const mapPic = new Map();
   const mapTipe = new Map();
   rows.forEach(x => {
@@ -684,13 +1311,19 @@ function renderRekap(rows) {
 
   const picSorted = [...mapPic.entries()].sort((a, b) => b[1] - a[1]);
   $("rekapPic").innerHTML = picSorted.length
-    ? picSorted.map(([k, v]) => `<div class="recap-row"><span>${esc(k)}</span><span class="recap-tag">${v}</span></div>`).join("")
-    : `<div style="color:var(--mu);font-size:12px">Belum ada data</div>`;
+    ? picSorted.map(([k, v]) => {
+        const w = Math.round((v / total) * 100);
+        return `<div class="recap-row"><div class="recap-top"><span class="recap-name" title="${esc(k)}">${esc(k)}</span><span class="recap-tag">${v}</span></div><div class="recap-bar"><span style="width:${w}%"></span></div></div>`;
+      }).join("")
+    : `<div style="color:var(--mu);font-size:12px;padding:6px 0">Belum ada data</div>`;
 
   const tipeSorted = [...mapTipe.entries()].sort((a, b) => b[1] - a[1]);
   $("rekapTipe").innerHTML = tipeSorted.length
-    ? tipeSorted.map(([k, v]) => `<div class="recap-row"><span>${esc(k)}</span><span class="recap-tag">${v}</span></div>`).join("")
-    : `<div style="color:var(--mu);font-size:12px">Belum ada data</div>`;
+    ? tipeSorted.map(([k, v]) => {
+        const w = Math.round((v / total) * 100);
+        return `<div class="recap-row"><div class="recap-top"><span class="recap-name" title="${esc(k)}">${esc(k)}</span><span class="recap-tag">${v}</span></div><div class="recap-bar"><span style="width:${w}%"></span></div></div>`;
+      }).join("")
+    : `<div style="color:var(--mu);font-size:12px;padding:6px 0">Belum ada data</div>`;
 }
 
 function gambarChart(rows) {
@@ -709,10 +1342,10 @@ function gambarChart(rows) {
   if (onlyOverdue) infoText += " · Lewat Deadline";
   $("cinfo").textContent = infoText;
 
-  const cx = 100, cy = 100, r = 95;
+  const cx = 100, cy = 100, r = 92, rIn = 52;
   let svg = "";
   if (!total) {
-    svg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e5e7eb"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#6b7280" font-size="13">Tidak ada data</text>`;
+    svg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--ln)"/><circle cx="${cx}" cy="${cy}" r="${rIn}" fill="var(--card-subtle)"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--mu)" font-size="12" font-weight="600">Kosong</text>`;
   } else {
     let a0 = -Math.PI / 2;
     STATUS.forEach(st => {
@@ -722,29 +1355,32 @@ function gambarChart(rows) {
       const a1 = a0 + frac * 2 * Math.PI;
       const p = frac * 100;
       if (n === total) {
-        svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${WARNA[st]}" stroke="#fff" stroke-width="2"/>`;
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${WARNA[st]}" stroke="var(--card-subtle)" stroke-width="2.5"/>`;
       } else {
         const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
         const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
         const largeArc = frac > 0.5 ? 1 : 0;
-        svg += `<path d="M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${largeArc} 1 ${x1} ${y1}Z" fill="${WARNA[st]}" stroke="#fff" stroke-width="2"/>`;
+        svg += `<path d="M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${largeArc} 1 ${x1} ${y1}Z" fill="${WARNA[st]}" stroke="var(--card-subtle)" stroke-width="2.5"/>`;
       }
-      if (p >= 6) {
+      if (p >= 8) {
         const m = (a0 + a1) / 2;
-        const tx = cx + r * 0.62 * Math.cos(m);
-        const ty = cy + r * 0.62 * Math.sin(m) + 5;
-        svg += `<text x="${tx}" y="${ty}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">${p.toFixed(1)}%</text>`;
+        const tx = cx + (r * 0.74) * Math.cos(m);
+        const ty = cy + (r * 0.74) * Math.sin(m) + 4;
+        svg += `<text x="${tx}" y="${ty}" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">${p.toFixed(0)}%</text>`;
       }
       a0 = a1;
     });
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rIn}" fill="var(--card-subtle)"/>
+            <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--tx)" font-size="22" font-weight="700">${total}</text>
+            <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--mu)" font-size="10.5" font-weight="600">TOTAL</text>`;
   }
 
   $("pie").innerHTML = svg;
   $("leg").innerHTML = STATUS.map(st => {
     const pct = total ? (jml[st] / total * 100).toFixed(1) : "0.0";
-    return `<div><b><i style="background:${WARNA[st]}"></i>${esc(st)}</b><small>${jml[st]} pekerjaan (${pct}%)</small></div>`;
+    return `<div class="leg-item"><span class="leg-left"><i style="background:${WARNA[st]}"></i>${esc(st)}</span><small>${jml[st]} (${pct}%)</small></div>`;
   }).join("");
-  $("total").textContent = `Total: ${total} pekerjaan`;
+  $("total").textContent = `Total: ${total} pekerjaan terfilter`;
 }
 
 function render() {
@@ -754,7 +1390,7 @@ function render() {
   const icoEdit = `<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg>`;
   const icoDel = `<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>`;
 
-  $("tb").innerHTML = rows.map((x, i) => {
+  $("tb").innerHTML = rows.length ? rows.map((x, i) => {
     const sisa = selisihHari(x.deadline);
     const isOverdue = x.status !== "Close" && x.deadline < hi;
     const isSoon = !isOverdue && x.status !== "Close" && sisa >= 0 && sisa <= 3;
@@ -773,13 +1409,13 @@ function render() {
       : (isSoon ? `<span class="badge-soon">${sisa === 0 ? "Hari ini" : `H-${sisa}`}</span>` : "");
 
     return `<tr class="${cls}" data-id="${esc(x.id)}">
-      <td class="c">${i + 1}</td>
-      <td>${esc(x.activity)}</td>
-      <td>${esc(x.tipe || "Other")}</td>
-      <td>${esc(x.pic)}</td>
-      <td class="c">${fmt(x.deadline)}${badge}</td>
+      <td class="c" style="color:var(--mu);font-weight:600">${i + 1}</td>
+      <td class="act-title">${esc(x.activity)}</td>
+      <td><span class="type-chip">${esc(x.tipe || "Other")}</span></td>
+      <td style="font-weight:500">${esc(x.pic || "-")}</td>
+      <td class="c" style="white-space:nowrap">${fmt(x.deadline)}${badge}</td>
       <td class="c"><select class="sts" aria-label="Ubah status">${opts}</select></td>
-      <td>${esc(x.keterangan)}</td>
+      <td style="color:var(--tx2)">${esc(x.keterangan)}</td>
       <td class="c">
         <div class="act-btns">
           <button type="button" class="btn-ico" data-act="edit" title="Edit / Revisi">${icoEdit}Edit</button>
@@ -787,7 +1423,7 @@ function render() {
         </div>
       </td>
     </tr>`;
-  }).join("");
+  }).join("") : `<tr><td colspan="8" class="c" style="padding:28px;color:var(--mu)">Tidak ada data pekerjaan yang sesuai filter.</td></tr>`;
 
   $("info").textContent = `Menampilkan ${rows.length} dari ${data.length} pekerjaan`;
   renderKpi(rows);
@@ -839,27 +1475,25 @@ $("tb").onchange = async e => {
   const statusBaru = s.value;
   setBusy(true, "Update status...");
   try {
-    await apiPost({ action: "updateStatus", id, status: statusBaru });
-    x.status = statusBaru;
-    render();
-    pesan(`Status diubah menjadi ${statusBaru}.`);
+    await apiPost({ action: "update", item: { ...x, status: statusBaru } });
+    await muatData(true);
+    pesan(`Status "${x.activity}" diubah menjadi ${statusBaru}.`);
   } catch (err) {
     s.value = x.status;
     pesan(err.message, true);
-  } finally {
     setBusy(false);
   }
 };
 
+/* Inisialisasi awal */
 isiOpsi($("tipe"), TIPE, false);
 isiOpsi($("st"), STATUS, false);
 isiOpsi($("editTipe"), TIPE, false);
 isiOpsi($("editSt"), STATUS, false);
 isiOpsi($("fs"), STATUS, true);
 isiOpsi($("ft"), TIPE, true);
-updatePicOptions();
-$("dl").value = hariIni();
-render();
+isiOpsi($("fp"), [], true);
+bersih();
 muatData(true);
 </script>
 </body>
