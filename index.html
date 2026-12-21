@@ -92,7 +92,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; height: 100%; }
+html, body { margin: 0; padding: 0; min-height: 100%; overflow-x: hidden; }
 body {
   background: var(--bg);
   color: var(--tx);
@@ -115,6 +115,7 @@ body {
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   transition: width 0.2s ease, transform 0.22s ease;
   overflow-x: hidden;
+  overflow-y: auto;
 }
 .sidebar.rail { width: var(--sidebar-rail-w); }
 .sidebar.hidden-desktop { transform: translateX(-100%); }
@@ -268,12 +269,15 @@ body {
   .main-area, .main-area.rail, .main-area.full { margin-left: 0; }
   .btn-menu { display: inline-flex; }
   .btn-rail-toggle { display: none; }
-  .hb-title-wrap p, .hide-sm { display: none; }
-  .headbar { padding: 0 14px; }
+  .hb-title-wrap p, .hide-sm, .sync-pill.hide-sm { display: none; }
+  .headbar { padding: 0 12px; gap: 8px; }
+  .hb-title-wrap h1 { font-size: 15px; }
+  .sync-pill { padding: 4px 8px; font-size: 11px; }
+  #bOpenInput { padding: 7px 11px; font-size: 12.5px; }
 }
 
 main { padding: 18px 22px 36px; max-width: 1440px; width: 100%; margin: 0 auto; }
-@media (max-width: 640px) { main { padding: 14px 12px 28px; } }
+@media (max-width: 640px) { main { padding: 12px 10px 28px; } }
 
 /* KPI Cards */
 .kpis {
@@ -281,7 +285,7 @@ main { padding: 18px 22px 36px; max-width: 1440px; width: 100%; margin: 0 auto; 
   gap: 13px; margin-bottom: 18px;
 }
 @media (max-width: 1180px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+@media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; } }
 
 .kpi {
   background: var(--card); border: 1px solid var(--ln); border-radius: var(--radius);
@@ -308,6 +312,11 @@ main { padding: 18px 22px 36px; max-width: 1440px; width: 100%; margin: 0 auto; 
 .kpi.close .kpi-ico { background: rgba(34, 197, 94, 0.14); color: #16a34a; }
 .kpi.late .kpi-ico { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
 .kpi-ico svg { width: 18px; height: 18px; }
+@media (max-width: 640px) {
+  .kpi { padding: 11px 12px; }
+  .kpi strong { font-size: 20px; }
+  .kpi-ico { display: none; }
+}
 
 /* View Sections */
 .view-block { margin-bottom: 18px; }
@@ -320,7 +329,7 @@ main { padding: 18px 22px 36px; max-width: 1440px; width: 100%; margin: 0 auto; 
   align-items: stretch;
 }
 .overview-split.single-col { grid-template-columns: 1fr; }
-@media (max-width: 1200px) { .overview-split { grid-template-columns: 1fr; } }
+@media (max-width: 1200px) { .overview-split { grid-template-columns: 1fr; gap: 14px; } }
 
 /* Cards */
 .card {
@@ -328,7 +337,7 @@ main { padding: 18px 22px 36px; max-width: 1440px; width: 100%; margin: 0 auto; 
   padding: 18px 20px; box-shadow: var(--shadow-sm);
   display: flex; flex-direction: column;
 }
-@media (max-width: 640px) { .card { padding: 14px; } }
+@media (max-width: 640px) { .card { padding: 13px; border-radius: 12px; } }
 
 .card-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -380,11 +389,12 @@ button.k { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
 
 /* Toast */
 .toast {
-  position: fixed; right: 20px; bottom: 20px; z-index: 90;
+  position: fixed; right: 16px; left: 16px; bottom: 16px; z-index: 90;
+  margin-left: auto;
   background: #0f172a; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 11px 16px; border-radius: 11px; font-size: 13px; font-weight: 600;
   box-shadow: var(--shadow-lg); display: none; align-items: center; gap: 8px;
-  max-width: min(92vw, 420px); animation: popIn 0.18s ease;
+  max-width: 420px; animation: popIn 0.18s ease;
 }
 .toast.show { display: flex; }
 .toast.ok { background: #14532d; border-color: #22c55e; color: #dcfce7; }
@@ -429,7 +439,7 @@ button.k { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
 .recap-bar { height: 4px; background: var(--ln); border-radius: 999px; margin-top: 4px; overflow: hidden; }
 .recap-bar > span { display: block; height: 100%; background: var(--bl); border-radius: 999px; }
 
-/* Agenda / Watchlist Box (Mengisi ruang kosong di bawah rekap agar seimbang) */
+/* Agenda / Watchlist Box */
 .agenda-box {
   margin-top: 12px;
   flex: 1;
@@ -464,16 +474,71 @@ button.k { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
 .agenda-item:hover { border-color: var(--bl); }
 .agenda-item.is-late { border-left-color: #ef4444; background: var(--late); }
 .agenda-title { font-size: 12.5px; font-weight: 600; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.agenda-sub { font-size: 11px; color: var(--mu); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.agenda-sub { font-size: 11px; color: var(--mu); display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
 .agenda-dl { font-size: 11px; font-weight: 700; white-space: nowrap; padding: 2px 7px; border-radius: 999px; background: var(--soft); color: var(--softtx); }
 .agenda-item.is-late .agenda-dl { background: #dc2626; color: #fff; }
 
-/* PIC Badge & Dot */
-.pic-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+/* PIC Dot & Legend (Buletan Warna + Jumlah Job) */
+.pic-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .pic-badge {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
   border: 1px solid transparent; white-space: nowrap;
+}
+
+.pic-legend-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px;
+  padding: 8px 12px; background: linear-gradient(90deg, var(--soft) 0%, var(--card-subtle) 100%);
+  border: 1px solid var(--ln); border-radius: 10px;
+}
+.pic-legend-title { font-size: 11px; font-weight: 700; color: var(--softtx); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 2px; }
+.pic-orb-item {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--ln2);
+  font-size: 12px; font-weight: 600; color: var(--tx);
+  cursor: pointer; transition: all 0.14s ease;
+}
+.pic-orb-item:hover { border-color: var(--bl); transform: translateY(-1px); }
+.pic-orb-item.active { background: var(--bl); color: #fff; border-color: var(--bl); }
+.pic-orb-item.active .pic-orb-count { background: rgba(255,255,255,0.22); color: #fff; }
+.pic-orb-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 2px rgba(15,23,42,0.08); }
+.pic-orb-count {
+  font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px;
+  background: var(--soft); color: var(--softtx);
+}
+
+/* Priority / Kriteria Q1-Q4 */
+.prio-guide {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 960px) { .prio-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .prio-guide { grid-template-columns: 1fr; } }
+
+.prio-guide-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 9px;
+  border: 1px solid var(--ln); background: var(--card-subtle);
+  font-size: 11.5px; color: var(--tx2);
+}
+.prio-code {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; height: 22px; padding: 0 7px;
+  border-radius: 6px; font-size: 11.5px; font-weight: 700;
+  white-space: nowrap;
+}
+.q-Q1 { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.q-Q2 { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+.q-Q3 { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+.q-Q4 { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+@media (prefers-color-scheme: dark) {
+  .q-Q1 { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+  .q-Q2 { background: rgba(59,130,246,0.2); color: #93c5fd; border-color: rgba(59,130,246,0.35); }
+  .q-Q3 { background: rgba(245,158,11,0.2); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+  .q-Q4 { background: rgba(148,163,184,0.16); color: #cbd5e1; border-color: rgba(148,163,184,0.28); }
 }
 
 /* Calendar */
@@ -481,18 +546,7 @@ button.k { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
   background: var(--card-subtle); padding: 4px 6px; border-radius: 10px; border: 1px solid var(--ln);
 }
-.cal-month-label { min-width: 138px; text-align: center; font-weight: 700; font-size: 13.5px; color: var(--tx); }
-.pic-legend-bar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 12px;
-  padding: 8px 12px; background: linear-gradient(90deg, var(--soft) 0%, var(--card-subtle) 100%);
-  border: 1px solid var(--ln); border-radius: 10px;
-}
-.pic-legend-title { font-size: 11px; font-weight: 700; color: var(--softtx); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 4px; }
-.pic-legend-item {
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
-  border-radius: 999px; font-size: 11.5px; font-weight: 600;
-  background: var(--card); border: 1px solid var(--ln2);
-}
+.cal-month-label { min-width: 132px; text-align: center; font-weight: 700; font-size: 13px; color: var(--tx); }
 .cal-shell { background: var(--cal-bg); padding: 6px; border-radius: 13px; border: 1px solid var(--ln2); flex: 1; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .cal-dow {
@@ -529,8 +583,10 @@ button.k { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
 .cal-more { font-size: 10px; font-weight: 700; color: var(--bl); padding-left: 2px; }
 @media (max-width: 768px) {
   .cal-grid { gap: 3px; }
-  .cal-cell { min-height: 76px; padding: 4px 5px; }
-  .cal-chip { font-size: 9.5px; padding: 1px 4px; }
+  .cal-dow { font-size: 9.5px; padding: 6px 2px; }
+  .cal-cell { min-height: 70px; padding: 4px; border-radius: 7px; }
+  .cal-day-num { font-size: 11px; width: 20px; height: 20px; }
+  .cal-chip { font-size: 9px; padding: 1px 4px; }
 }
 
 /* Day Detail Modal */
@@ -547,12 +603,17 @@ button.k { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
   padding: 10px 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center;
 }
 .bar-group { display: inline-flex; align-items: center; gap: 6px; }
-.filter-panel label { margin: 0; display: inline; font-size: 12px; color: var(--mu); }
+.filter-panel label { margin: 0; display: inline; font-size: 12px; color: var(--mu); white-space: nowrap; }
 .filter-panel input, .filter-panel select { width: auto; padding: 6px 10px; font-size: 12.5px; border-radius: 7px; }
-@media (max-width: 640px) { .filter-panel input[type="search"] { width: 100%; min-width: 0; } }
+@media (max-width: 640px) {
+  .filter-panel { flex-direction: column; align-items: stretch; }
+  .bar-group { width: 100%; justify-content: space-between; }
+  .filter-panel input[type="date"], .filter-panel input[type="search"] { flex: 1; width: auto; min-width: 0; }
+  #bBulan { width: 100%; }
+}
 
-.wrap { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid var(--ln); border-radius: 11px; }
-table { border-collapse: collapse; width: 100%; min-width: 920px; }
+.wrap { overflow-x: auto; max-height: 540px; overflow-y: auto; border: 1px solid var(--ln); border-radius: 11px; }
+table { border-collapse: collapse; width: 100%; min-width: 1060px; }
 th {
   background: var(--th); color: var(--tx2); text-align: left; padding: 11px 12px;
   position: sticky; top: 0; z-index: 2; font-size: 11.5px; font-weight: 700;
@@ -576,22 +637,70 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
 .btn-ico { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
 .btn-ico svg { width: 13px; height: 13px; flex-shrink: 0; }
 
+/* Mobile Card Stack for Table */
+@media (max-width: 768px) {
+  .wrap { border: 0; max-height: none; overflow: visible; background: transparent; }
+  table, thead, tbody, tr, th, td { display: block; min-width: 0; width: 100%; }
+  thead { display: none; }
+  tbody { display: flex; flex-direction: column; gap: 10px; }
+  tbody tr {
+    background: var(--card) !important;
+    border: 1px solid var(--ln);
+    border-radius: 12px;
+    padding: 11px 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  tbody tr.late { border-left: 4px solid #ef4444; }
+  tbody tr.delay { border-left: 4px solid #f59e0b; }
+  tbody tr.close { border-left: 4px solid #22c55e; }
+  td {
+    border: 0;
+    padding: 4px 0;
+    text-align: left !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--mu);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  td.td-act {
+    display: block;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--ln);
+  }
+  td.td-act::before { display: none; }
+  .act-title { font-size: 14px; }
+  td select.sts { width: auto; min-width: 110px; }
+  .act-btns { width: 100%; justify-content: flex-end; padding-top: 6px; border-top: 1px dashed var(--ln); margin-top: 4px; }
+}
+
 /* Modals */
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62);
   backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
-  padding: 16px; z-index: 60;
+  padding: 12px; z-index: 60;
 }
 .modal-backdrop.show { display: flex; }
 .modal-card {
   background: var(--card); border: 1px solid var(--ln); border-radius: 16px;
-  width: 100%; max-width: 640px; padding: 22px 24px; box-shadow: var(--shadow-lg);
+  width: 100%; max-width: 660px; max-height: 92vh; overflow-y: auto;
+  padding: 20px 22px; box-shadow: var(--shadow-lg);
   animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
+@media (max-width: 640px) { .modal-card { padding: 15px; border-radius: 14px; } }
 @keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .modal-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--ln); padding-bottom: 12px; margin-bottom: 14px; }
-.modal-head h2 { margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.modal-close { background: var(--card-subtle); color: var(--mu); font-size: 18px; width: 32px; height: 32px; padding: 0; border-radius: 8px; line-height: 1; }
+.modal-head h2 { margin: 0; font-size: 16.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.modal-close { background: var(--card-subtle); color: var(--mu); font-size: 18px; width: 32px; height: 32px; padding: 0; border-radius: 8px; line-height: 1; flex-shrink: 0; }
 .modal-close:hover:not(:disabled) { background: var(--soft); color: var(--tx); }
 .modal-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--ln); }
 .modal-foot-right { display: flex; gap: 9px; margin-left: auto; }
@@ -606,7 +715,7 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
 <div class="app-shell">
   <div class="sb-backdrop" id="sbBackdrop"></div>
 
-  <!-- Sidebar Navigasi (Bisa Rail / Hide Icon & Hide Penuh) -->
+  <!-- Sidebar Navigasi -->
   <aside class="sidebar" id="sidebar" aria-label="Navigasi Utama">
     <div class="sb-brand">
       <div class="sb-logo" aria-hidden="true">
@@ -647,6 +756,7 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
         <div><label for="fp">PIC</label><select id="fp"></select></div>
         <div><label for="fs">Status</label><select id="fs"></select></div>
         <div><label for="ft">Type Pekerjaan</label><select id="ft"></select></div>
+        <div><label for="fq">Kriteria (Prioritas)</label><select id="fq"></select></div>
         <div style="display:flex;gap:6px;margin-top:2px">
           <button type="button" class="k" id="bLewat" style="flex:1">Lewat DL</button>
           <button type="button" class="k ghost" id="bReset" style="flex:1;background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(255,255,255,0.15)">Reset</button>
@@ -686,13 +796,13 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
       <div class="hb-right">
         <span class="sync-pill"><span class="pill-dot"></span><span id="syncStatus">Siap</span></span>
         <span class="sync-pill hide-sm" id="lastSync">Belum tersinkron</span>
-        <button type="button" class="ghost" id="bRefresh" title="Refresh data dari Google Sheets">
+        <button type="button" class="ghost hide-sm" id="bRefresh" title="Refresh data dari Google Sheets">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          <span class="hide-sm">Refresh</span>
+          <span>Refresh</span>
         </button>
         <button type="button" class="p" id="bOpenInput">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Input Pekerjaan
+          Input
         </button>
       </div>
     </header>
@@ -737,12 +847,13 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
               <button type="button" class="k ghost" id="calNext" title="Bulan Berikutnya">&rsaquo;</button>
             </div>
           </div>
+          <!-- Identitas PIC: Buletan warna + jumlah job sesuai PIC -->
           <div class="pic-legend-bar" id="picLegend"></div>
           <div class="cal-shell">
             <div class="cal-grid" id="calGrid"></div>
           </div>
           <div style="margin-top:8px;font-size:12px;color:var(--mu)">
-            * Klik kotak tanggal untuk melihat detail deadline atau menambah pekerjaan baru di tanggal tersebut.
+            * Klik buletan PIC untuk filter cepat. Klik kotak tanggal untuk melihat detail job atau menambah pekerjaan baru.
           </div>
         </section>
 
@@ -797,13 +908,21 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
           <span id="info" style="color:var(--mu);font-size:12.5px;font-weight:600"></span>
         </div>
 
+        <!-- Keterangan Kode Kriteria (Skala Prioritas) di atas tabel -->
+        <div class="prio-guide" aria-label="Keterangan skala prioritas">
+          <div class="prio-guide-item"><span class="prio-code q-Q1">Q1</span><span>Penting &amp; Mendesak</span></div>
+          <div class="prio-guide-item"><span class="prio-code q-Q2">Q2</span><span>Penting &amp; Tidak Mendesak</span></div>
+          <div class="prio-guide-item"><span class="prio-code q-Q3">Q3</span><span>Tidak Penting &amp; Mendesak</span></div>
+          <div class="prio-guide-item"><span class="prio-code q-Q4">Q4</span><span>Tidak Penting &amp; Tidak Mendesak</span></div>
+        </div>
+
         <div class="filter-panel">
           <div class="bar-group"><label for="dari">Deadline Dari</label><input id="dari" type="date"></div>
           <div class="bar-group"><label for="sampai">Sampai</label><input id="sampai" type="date"></div>
           <button class="k ghost" id="bBulan" type="button">Bulan Ini</button>
           <div class="bar-group" style="flex:1;min-width:210px;margin-left:auto">
             <label for="q">Cari</label>
-            <input id="q" type="search" placeholder="Activity, PIC, keterangan..." style="width:100%">
+            <input id="q" type="search" placeholder="Activity, PIC, Q1-Q4, keterangan...">
           </div>
         </div>
 
@@ -811,10 +930,12 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
           <table>
             <thead>
               <tr>
-                <th class="c" style="width:52px">No</th>
+                <th class="c" style="width:50px">No</th>
                 <th>Activity</th>
                 <th>Type</th>
+                <th class="c" style="width:72px">Kriteria</th>
                 <th>PIC</th>
+                <th class="c">Tgl Buat</th>
                 <th class="c">Deadline</th>
                 <th class="c">Status</th>
                 <th>Keterangan</th>
@@ -843,8 +964,10 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
       <div class="s2"><label for="act">Activity / Nama Pekerjaan</label><input id="act" placeholder="Nama project, trial, atau pekerjaan"></div>
       <div><label for="pic">PIC</label><input id="pic" list="picList" placeholder="Nama PIC"></div>
       <div><label for="tipe">Type Pekerjaan</label><select id="tipe"></select></div>
-      <div><label for="dl">Deadline</label><input id="dl" type="date"></div>
+      <div><label for="prio">Kriteria (Skala Prioritas)</label><select id="prio"></select></div>
       <div><label for="st">Status</label><select id="st"></select></div>
+      <div><label for="tglBuat">Tanggal Pembuatan Jobdesk</label><input id="tglBuat" type="date"></div>
+      <div><label for="dl">Deadline</label><input id="dl" type="date"></div>
       <div class="s3"><label for="ket">Keterangan</label><input id="ket" placeholder="Catatan tambahan / progres"></div>
     </div>
     <div class="modal-foot">
@@ -884,8 +1007,10 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
       <div class="s2"><label for="editAct">Activity / Nama Pekerjaan</label><input id="editAct" placeholder="Nama project, trial, atau pekerjaan"></div>
       <div><label for="editPic">PIC</label><input id="editPic" list="picList" placeholder="Nama PIC"></div>
       <div><label for="editTipe">Type Pekerjaan</label><select id="editTipe"></select></div>
-      <div><label for="editDl">Deadline</label><input id="editDl" type="date"></div>
+      <div><label for="editPrio">Kriteria (Skala Prioritas)</label><select id="editPrio"></select></div>
       <div><label for="editSt">Status</label><select id="editSt"></select></div>
+      <div><label for="editTglBuat">Tanggal Pembuatan Jobdesk</label><input id="editTglBuat" type="date"></div>
+      <div><label for="editDl">Deadline</label><input id="editDl" type="date"></div>
       <div class="s3"><label for="editKet">Keterangan / Catatan Revisi</label><input id="editKet" placeholder="Catatan tambahan / progres / alasan revisi"></div>
     </div>
     <div class="modal-foot">
@@ -901,7 +1026,14 @@ td select.sts { width: auto; padding: 5px 9px; font-size: 12.5px; font-weight: 6
 const API_URL = "https://script.google.com/macros/s/AKfycbwEABKLHHmuvaU12DyD6GPV15tz6aQqXlIQ7jihCy-t1S5a1PBk2D-maX25jo40VERV/exec";
 
 const STATUS = ["Open", "Delay", "Close"];
-const TIPE = ["Safety", "Quality", "Productivity","Equipment", "Other"];
+const TIPE = ["Safety", "Quality", "Productivity", "Equipment", "Other"];
+const PRIORITAS = ["Q1", "Q2", "Q3", "Q4"];
+const PRIORITAS_LABEL = {
+  Q1: "Penting & Mendesak",
+  Q2: "Penting & Tidak Mendesak",
+  Q3: "Tidak Penting & Mendesak",
+  Q4: "Tidak Penting & Tidak Mendesak"
+};
 const WARNA = { Open: "#f59e0b", Delay: "#ef4444", Close: "#22c55e" };
 
 const PIC_PALETTE = [
@@ -921,7 +1053,7 @@ let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
 let selectedDayDate = "";
 let activeView = "all";
-let sbMode = "full"; // "full" | "rail" | "hidden"
+let sbMode = "full";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -931,20 +1063,13 @@ const fmt = d => d ? d.split("-").reverse().join("-") : "";
 const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const hariIni = () => iso(new Date());
 
-/* Sidebar Mode: Full / Rail (Icon Only) / Hidden */
 function applySidebarMode(mode) {
   sbMode = mode;
-  const sb = $("sidebar");
-  const ma = $("mainArea");
+  const sb = $("sidebar"), ma = $("mainArea");
   sb.classList.remove("rail", "hidden-desktop");
   ma.classList.remove("rail", "full");
-  if (mode === "rail") {
-    sb.classList.add("rail");
-    ma.classList.add("rail");
-  } else if (mode === "hidden") {
-    sb.classList.add("hidden-desktop");
-    ma.classList.add("full");
-  }
+  if (mode === "rail") { sb.classList.add("rail"); ma.classList.add("rail"); }
+  else if (mode === "hidden") { sb.classList.add("hidden-desktop"); ma.classList.add("full"); }
 }
 $("bRail").onclick = () => applySidebarMode(sbMode === "rail" ? "full" : "rail");
 $("bHideSb").onclick = () => applySidebarMode(sbMode === "hidden" ? "full" : "hidden");
@@ -967,12 +1092,7 @@ function switchView(view) {
   activeView = view;
   document.querySelectorAll(".nav-btn[data-view]").forEach(btn => btn.classList.toggle("active", btn.dataset.view === view));
   $("pageTitle").textContent = VIEW_TITLES[view] || VIEW_TITLES.all;
-
-  const topSplit = $("topSplit");
-  const secCal = $("secCalendar");
-  const secRecap = $("secRecap");
-  const secTable = $("secTable");
-
+  const topSplit = $("topSplit"), secCal = $("secCalendar"), secRecap = $("secRecap"), secTable = $("secTable");
   if (view === "all") {
     topSplit.classList.remove("hidden", "single-col");
     secCal.style.display = ""; secRecap.style.display = ""; secTable.classList.remove("hidden");
@@ -1005,9 +1125,7 @@ function selisihHari(dlStr) {
   const [y, m, d] = dlStr.split("-").map(Number);
   if (!y || !m || !d) return 999;
   const now = new Date();
-  const t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const t1 = Date.UTC(y, m - 1, d);
-  return Math.round((t1 - t0) / 86400000);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
 }
 
 function setBusy(state, label = "") {
@@ -1038,15 +1156,21 @@ function updatePicOptions() {
 }
 
 function normalisasiItem(raw, idx = 0) {
-  const tipe = raw.tipe === "PCCS" ? "PACS" : (TIPE.includes(raw.tipe) ? raw.tipe : "Other");
+  const tipe = raw.tipe === "PCCS" ? "Equipment" : (TIPE.includes(raw.tipe) ? raw.tipe : "Other");
   const status = STATUS.includes(raw.status) ? raw.status : "Open";
+  const rawPrio = String(raw.prioritas ?? raw.kriteria ?? raw.kuadran ?? "Q2").toUpperCase().trim();
+  const prioritas = PRIORITAS.includes(rawPrio) ? rawPrio : "Q2";
   const rawId = String(raw.id ?? "").trim();
+  const deadline = String(raw.deadline || hariIni()).slice(0, 10);
+  const createdAt = String(raw.created_at ?? raw.tgl_buat ?? raw.tanggal_buat ?? deadline).slice(0, 10);
   return {
     id: rawId || String(Date.now() + idx),
     activity: String(raw.activity || "").trim(),
     pic: String(raw.pic || "").trim(),
-    deadline: String(raw.deadline || hariIni()).slice(0, 10),
+    created_at: createdAt || hariIni(),
+    deadline,
     status,
+    prioritas,
     keterangan: String(raw.keterangan || "").trim(),
     tipe
   };
@@ -1063,7 +1187,7 @@ async function parseJsonResponse(res) {
 }
 
 async function apiGet(action = "list") {
-  if (!API_URL.startsWith("https://script.google.com/")) throw new Error("API_URL belum diisi dengan Web App URL Apps Script.");
+  if (!API_URL.startsWith("https://script.google.com/")) throw new Error("API_URL belum diisi.");
   const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`, { method: "GET", redirect: "follow" });
   if (!res.ok) throw new Error(`HTTP ${res.status} saat mengambil data.`);
   const json = await parseJsonResponse(res);
@@ -1072,7 +1196,7 @@ async function apiGet(action = "list") {
 }
 
 async function apiPost(payload) {
-  if (!API_URL.startsWith("https://script.google.com/")) throw new Error("API_URL belum diisi dengan Web App URL Apps Script.");
+  if (!API_URL.startsWith("https://script.google.com/")) throw new Error("API_URL belum diisi.");
   const res = await fetch(API_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
   if (!res.ok) throw new Error(`HTTP ${res.status} saat menyimpan data.`);
   const json = await parseJsonResponse(res);
@@ -1115,11 +1239,22 @@ function ambilForm() {
   const activity = $("act").value.trim(), deadline = $("dl").value;
   if (!activity) { alert("Activity wajib diisi."); $("act").focus(); return null; }
   if (!deadline) { alert("Deadline wajib diisi."); $("dl").focus(); return null; }
-  return { activity, pic: $("pic").value.trim(), deadline, status: $("st").value, keterangan: $("ket").value.trim(), tipe: $("tipe").value };
+  return {
+    activity,
+    pic: $("pic").value.trim(),
+    tipe: $("tipe").value,
+    prioritas: $("prio").value,
+    created_at: $("tglBuat").value || hariIni(),
+    deadline,
+    status: $("st").value,
+    keterangan: $("ket").value.trim()
+  };
 }
 function bersih() {
+  const today = hariIni();
   $("act").value = ""; $("pic").value = ""; $("ket").value = "";
-  $("tipe").value = TIPE[0]; $("st").value = "Open"; $("dl").value = hariIni();
+  $("tipe").value = TIPE[0]; $("prio").value = "Q2"; $("st").value = "Open";
+  $("tglBuat").value = today; $("dl").value = today;
 }
 
 $("bSimpan").onclick = async () => {
@@ -1138,7 +1273,7 @@ $("bRefresh").onclick = () => muatData(false);
 function bukaModalTanggal(dateStr) {
   selectedDayDate = dateStr;
   const jobs = getCalendarBaseRows().filter(x => x.deadline === dateStr);
-  $("dayModalTitle").textContent = `Deadline Tanggal ${fmt(dateStr)} (${jobs.length} Pekerjaan)`;
+  $("dayModalTitle").textContent = `Deadline ${fmt(dateStr)} (${jobs.length})`;
   $("dayModalBody").innerHTML = !jobs.length
     ? `<div style="padding:20px;text-align:center;color:var(--mu)">Tidak ada deadline pekerjaan pada tanggal ini.</div>`
     : jobs.map(x => {
@@ -1147,8 +1282,10 @@ function bukaModalTanggal(dateStr) {
           <div class="day-job-top"><div class="day-job-title">${esc(x.activity)}</div><button type="button" class="k" data-day-edit="${esc(x.id)}">Edit</button></div>
           <div class="day-job-meta">
             <span class="pic-badge" style="background:${picClr}18;color:${picClr};border-color:${picClr}44"><span class="pic-dot" style="background:${picClr}"></span>${esc(x.pic || "Tanpa PIC")}</span>
+            <span class="prio-code q-${esc(x.prioritas)}">${esc(x.prioritas)}</span>
             <span class="type-chip">${esc(x.tipe || "Other")}</span>
             <span style="padding:2px 8px;border-radius:999px;font-weight:700;font-size:11.5px;background:${stClr}20;color:${stClr}">${esc(x.status)}</span>
+            <span style="color:var(--mu)">Buat: ${fmt(x.created_at)}</span>
           </div>
           ${x.keterangan ? `<div class="day-job-ket"><b>Keterangan:</b> ${esc(x.keterangan)}</div>` : ""}
         </div>`;
@@ -1168,9 +1305,13 @@ $("dayModalBody").onclick = e => {
 /* Modal Edit */
 function bukaModalEdit(id) {
   const x = data.find(v => String(v.id) === String(id)); if (!x) return;
-  $("editId").value = String(x.id); $("editAct").value = x.activity;
+  $("editId").value = String(x.id);
+  $("editAct").value = x.activity;
   $("editTipe").value = TIPE.includes(x.tipe) ? x.tipe : "Other";
-  $("editPic").value = x.pic || ""; $("editDl").value = x.deadline;
+  $("editPrio").value = PRIORITAS.includes(x.prioritas) ? x.prioritas : "Q2";
+  $("editPic").value = x.pic || "";
+  $("editTglBuat").value = x.created_at || x.deadline || hariIni();
+  $("editDl").value = x.deadline;
   $("editSt").value = STATUS.includes(x.status) ? x.status : "Open";
   $("editKet").value = x.keterangan || "";
   $("editModal").classList.add("show"); $("editAct").focus();
@@ -1181,9 +1322,7 @@ $("editModal").onclick = e => { if (e.target === $("editModal") && !busy) tutupM
 
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
-    e.preventDefault();
-    applySidebarMode(sbMode === "rail" ? "full" : "rail");
-    return;
+    e.preventDefault(); applySidebarMode(sbMode === "rail" ? "full" : "rail"); return;
   }
   if (e.key === "Escape") {
     if ($("dayModal").classList.contains("show")) tutupModalTanggal();
@@ -1199,7 +1338,19 @@ $("bSimpanEdit").onclick = async () => {
   if (!id || !activity || !deadline) return;
   setBusy(true, "Menyimpan revisi...");
   try {
-    await apiPost({ action: "update", item: { id, activity, pic: $("editPic").value.trim(), deadline, status: $("editSt").value, keterangan: $("editKet").value.trim(), tipe: $("editTipe").value } });
+    await apiPost({
+      action: "update",
+      item: {
+        id, activity,
+        pic: $("editPic").value.trim(),
+        tipe: $("editTipe").value,
+        prioritas: $("editPrio").value,
+        created_at: $("editTglBuat").value || deadline,
+        deadline,
+        status: $("editSt").value,
+        keterangan: $("editKet").value.trim()
+      }
+    });
     tutupModalEdit(); await muatData(true); pesan("Revisi pekerjaan berhasil disimpan ke Google Sheets.");
   } catch (err) { pesan(err.message, true); setBusy(false); }
 };
@@ -1239,16 +1390,22 @@ $("bLewat").onclick = () => {
 $("bReset").onclick = () => {
   onlyOverdue = false; $("bLewat").style.background = ""; $("bLewat").style.color = "";
   $("dari").value = ""; $("sampai").value = "";
-  $("fs").value = "Semua"; $("ft").value = "Semua"; $("fp").value = "Semua"; $("q").value = "";
+  $("fs").value = "Semua"; $("ft").value = "Semua"; $("fp").value = "Semua"; $("fq").value = "Semua"; $("q").value = "";
   render();
 };
-$("fs").onchange = $("ft").onchange = $("fp").onchange = () => render();
+$("fs").onchange = $("ft").onchange = $("fp").onchange = $("fq").onchange = () => render();
 $("q").oninput = () => render();
 
 $("calPrev").onclick = () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); };
 $("calNext").onclick = () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); };
 $("calToday").onclick = () => { const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth(); renderCalendar(); };
 $("calGrid").onclick = e => { const cell = e.target.closest(".cal-cell[data-date]"); if (cell) bukaModalTanggal(cell.dataset.date); };
+$("picLegend").onclick = e => {
+  const item = e.target.closest(".pic-orb-item[data-pic]"); if (!item) return;
+  const pic = item.dataset.pic;
+  $("fp").value = ($("fp").value === pic) ? "Semua" : pic;
+  render();
+};
 $("agendaList").onclick = e => { const item = e.target.closest(".agenda-item[data-id]"); if (item) bukaModalEdit(item.dataset.id); };
 
 $("autoSync").onchange = e => {
@@ -1265,31 +1422,45 @@ function dalamRentang(x) {
 function cocokPencarian(x) {
   const kw = $("q").value.trim().toLowerCase();
   if (!kw) return true;
-  return [x.activity, x.pic, x.tipe, x.status, x.keterangan].some(v => String(v || "").toLowerCase().includes(kw));
+  return [x.activity, x.pic, x.tipe, x.prioritas, x.status, x.keterangan].some(v => String(v || "").toLowerCase().includes(kw));
 }
 function getCalendarBaseRows() {
-  const fs = $("fs").value, ft = $("ft").value, fp = $("fp").value, hi = hariIni();
+  const fs = $("fs").value, ft = $("ft").value, fp = $("fp").value, fq = $("fq").value, hi = hariIni();
   return data.filter(x =>
-    (fs === "Semua" || x.status === fs) && (ft === "Semua" || x.tipe === ft) && (fp === "Semua" || x.pic === fp) &&
-    (!onlyOverdue || (x.status !== "Close" && x.deadline < hi)) && cocokPencarian(x)
+    (fs === "Semua" || x.status === fs) &&
+    (ft === "Semua" || x.tipe === ft) &&
+    (fp === "Semua" || x.pic === fp) &&
+    (fq === "Semua" || x.prioritas === fq) &&
+    (!onlyOverdue || (x.status !== "Close" && x.deadline < hi)) &&
+    cocokPencarian(x)
   );
 }
 function getFilteredRows() {
   return getCalendarBaseRows().filter(x => dalamRentang(x))
-    .sort((a, b) => a.deadline.localeCompare(b.deadline) || String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
+    .sort((a, b) => a.prioritas.localeCompare(b.prioritas) || a.deadline.localeCompare(b.deadline));
 }
 
 function renderCalendar() {
   $("calMonthLabel").textContent = `${NAMA_BULAN[calMonth]} ${calYear}`;
-  const pics = [...new Set(data.map(x => String(x.pic || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"));
-  let legendHtml = `<span class="pic-legend-title">Identitas PIC:</span>`;
+  const countByPic = new Map();
+  data.forEach(x => {
+    const p = String(x.pic || "").trim() || "Tanpa PIC";
+    countByPic.set(p, (countByPic.get(p) || 0) + 1);
+  });
+  const pics = [...countByPic.keys()].sort((a, b) => a.localeCompare(b, "id"));
+  const activePic = $("fp").value;
+
+  let legendHtml = `<span class="pic-legend-title">PIC:</span>`;
   legendHtml += pics.length ? pics.map(p => {
-    const clr = getPicColor(p);
-    return `<span class="pic-legend-item" style="border-color:${clr}55"><span class="pic-dot" style="background:${clr}"></span>${esc(p)}</span>`;
+    const clr = p === "Tanpa PIC" ? "#64748b" : getPicColor(p);
+    const cnt = countByPic.get(p) || 0;
+    const isAct = activePic === p;
+    return `<button type="button" class="pic-orb-item${isAct ? " active" : ""}" data-pic="${esc(p)}" title="${esc(p)} - ${cnt} job (klik untuk filter)">
+      <span class="pic-orb-dot" style="background:${clr}"></span>
+      <span>${esc(p)}</span>
+      <span class="pic-orb-count">${cnt}</span>
+    </button>`;
   }).join("") : `<span style="font-size:12px;color:var(--mu)">Belum ada PIC</span>`;
-  if (data.some(x => !String(x.pic || "").trim())) {
-    legendHtml += `<span class="pic-legend-item"><span class="pic-dot" style="background:#64748b"></span>Tanpa PIC</span>`;
-  }
   $("picLegend").innerHTML = legendHtml;
 
   const byDate = new Map();
@@ -1315,7 +1486,7 @@ function renderCalendar() {
     const classes = ["cal-cell", isOther ? "other-month" : "", (dow === 0 || dow === 6) ? "weekend" : "", dow === 0 ? "sun" : "", dStr === hi ? "today" : "", jobs.length ? "has-jobs" : ""].filter(Boolean).join(" ");
     const chips = jobs.slice(0, 3).map(j => {
       const clr = getPicColor(j.pic);
-      return `<div class="cal-chip${j.status === "Close" ? " is-close" : ""}" style="background:${clr}20;color:${clr};border-left-color:${clr}" title="${esc((j.pic ? "[" + j.pic + "] " : "") + j.activity + " (" + j.status + ")")}">
+      return `<div class="cal-chip${j.status === "Close" ? " is-close" : ""}" style="background:${clr}20;color:${clr};border-left-color:${clr}" title="${esc((j.pic ? "[" + j.pic + "] " : "") + j.activity + " (" + j.prioritas + " · " + j.status + ")")}">
         <span class="pic-dot" style="background:${clr};width:6px;height:6px"></span>
         <span class="cal-chip-txt">${esc(j.activity)}</span>
       </div>`;
@@ -1335,13 +1506,9 @@ function renderKpi(rows) {
   const delayCnt = rows.filter(x => x.status === "Delay").length;
   const closeCnt = rows.filter(x => x.status === "Close").length;
   const lateCnt = rows.filter(x => x.status !== "Close" && x.deadline < hi).length;
-  $("kTotal").textContent = rows.length;
-  $("sbCount").textContent = rows.length;
-  $("kOpen").textContent = openCnt;
-  $("kDelay").textContent = delayCnt;
-  $("kClose").textContent = closeCnt;
-  $("kLate").textContent = lateCnt;
-
+  $("kTotal").textContent = rows.length; $("sbCount").textContent = rows.length;
+  $("kOpen").textContent = openCnt; $("kDelay").textContent = delayCnt;
+  $("kClose").textContent = closeCnt; $("kLate").textContent = lateCnt;
   const pct = rows.length ? Math.round((closeCnt / rows.length) * 100) : 0;
   $("pctClose").textContent = `${pct}% (${closeCnt}/${rows.length})`;
   $("barClose").style.width = `${pct}%`;
@@ -1355,33 +1522,25 @@ function renderRekap(rows) {
     mapPic.set(p, (mapPic.get(p) || 0) + 1);
     mapTipe.set(t, (mapTipe.get(t) || 0) + 1);
   });
-
-  const picSorted = [...mapPic.entries()].sort((a, b) => b[1] - a[1]);
-  $("rekapPic").innerHTML = picSorted.length ? picSorted.map(([k, v]) => {
+  $("rekapPic").innerHTML = [...mapPic.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => {
     const w = Math.round((v / total) * 100), clr = k === "(Tanpa PIC)" ? "#64748b" : getPicColor(k);
     return `<div class="recap-row"><div class="recap-top"><span class="recap-name" title="${esc(k)}"><span class="pic-dot" style="background:${clr}"></span>${esc(k)}</span><span class="recap-tag">${v}</span></div><div class="recap-bar"><span style="width:${w}%;background:${clr}"></span></div></div>`;
-  }).join("") : `<div style="color:var(--mu);font-size:12px">Belum ada data</div>`;
+  }).join("") || `<div style="color:var(--mu);font-size:12px">Belum ada data</div>`;
 
-  const tipeSorted = [...mapTipe.entries()].sort((a, b) => b[1] - a[1]);
-  $("rekapTipe").innerHTML = tipeSorted.length ? tipeSorted.map(([k, v]) => {
+  $("rekapTipe").innerHTML = [...mapTipe.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => {
     const w = Math.round((v / total) * 100);
     return `<div class="recap-row"><div class="recap-top"><span class="recap-name" title="${esc(k)}">${esc(k)}</span><span class="recap-tag">${v}</span></div><div class="recap-bar"><span style="width:${w}%"></span></div></div>`;
-  }).join("") : `<div style="color:var(--mu);font-size:12px">Belum ada data</div>`;
+  }).join("") || `<div style="color:var(--mu);font-size:12px">Belum ada data</div>`;
 
   const hi = hariIni();
-  const urgent = rows
-    .filter(x => x.status !== "Close")
-    .sort((a, b) => a.deadline.localeCompare(b.deadline))
-    .slice(0, 6);
-
+  const urgent = rows.filter(x => x.status !== "Close").sort((a, b) => a.prioritas.localeCompare(b.prioritas) || a.deadline.localeCompare(b.deadline)).slice(0, 6);
   $("agendaList").innerHTML = urgent.length ? urgent.map(x => {
-    const isLate = x.deadline < hi;
-    const sisa = selisihHari(x.deadline);
+    const isLate = x.deadline < hi, sisa = selisihHari(x.deadline);
     const labelDl = isLate ? `Lewat ${Math.abs(sisa)}h` : (sisa === 0 ? "Hari ini" : `H-${sisa}`);
     return `<div class="agenda-item${isLate ? " is-late" : ""}" data-id="${esc(x.id)}" title="Klik untuk edit">
       <div style="min-width:0">
         <div class="agenda-title">${esc(x.activity)}</div>
-        <div class="agenda-sub"><span>${esc(x.pic || "Tanpa PIC")}</span><span>·</span><span>${fmt(x.deadline)}</span><span>·</span><span>${esc(x.status)}</span></div>
+        <div class="agenda-sub"><span>${esc(x.prioritas)}</span><span>·</span><span>${esc(x.pic || "Tanpa PIC")}</span><span>·</span><span>DL ${fmt(x.deadline)}</span></div>
       </div>
       <span class="agenda-dl">${labelDl}</span>
     </div>`;
@@ -1391,11 +1550,12 @@ function renderRekap(rows) {
 function gambarChart(rows) {
   const jml = {}; STATUS.forEach(s => { jml[s] = rows.filter(x => x.status === s).length; });
   const total = rows.length;
-  const d = $("dari").value, s = $("sampai").value, fs = $("fs").value, ft = $("ft").value, fp = $("fp").value;
+  const d = $("dari").value, s = $("sampai").value, fs = $("fs").value, ft = $("ft").value, fp = $("fp").value, fq = $("fq").value;
   let infoText = d && s ? `Rentang: ${fmt(d)} s/d ${fmt(s)}` : d ? `Mulai ${fmt(d)}` : s ? `Sampai ${fmt(s)}` : "Semua tanggal";
   if (fs !== "Semua") infoText += ` · Status: ${fs}`;
   if (ft !== "Semua") infoText += ` · Type: ${ft}`;
   if (fp !== "Semua") infoText += ` · PIC: ${fp}`;
+  if (fq !== "Semua") infoText += ` · ${fq}`;
   if (onlyOverdue) infoText += " · Lewat Deadline";
   $("cinfo").textContent = infoText;
 
@@ -1439,19 +1599,21 @@ function render() {
     const picHtml = x.pic ? `<span class="pic-badge" style="background:${picClr}18;color:${picClr};border-color:${picClr}44"><span class="pic-dot" style="background:${picClr}"></span>${esc(x.pic)}</span>` : `<span style="color:var(--mu)">-</span>`;
 
     return `<tr class="${cls}" data-id="${esc(x.id)}">
-      <td class="c" style="color:var(--mu);font-weight:600">${i + 1}</td>
-      <td class="act-title">${esc(x.activity)}</td>
-      <td><span class="type-chip">${esc(x.tipe || "Other")}</span></td>
-      <td>${picHtml}</td>
-      <td class="c" style="white-space:nowrap">${fmt(x.deadline)}${badge}</td>
-      <td class="c"><select class="sts" aria-label="Ubah status">${opts}</select></td>
-      <td style="color:var(--tx2)">${esc(x.keterangan)}</td>
+      <td class="c" data-label="No" style="color:var(--mu);font-weight:600">${i + 1}</td>
+      <td class="td-act"><div class="act-title">${esc(x.activity)}</div></td>
+      <td data-label="Type"><span class="type-chip">${esc(x.tipe || "Other")}</span></td>
+      <td class="c" data-label="Kriteria"><span class="prio-code q-${esc(x.prioritas)}" title="${esc(PRIORITAS_LABEL[x.prioritas] || x.prioritas)}">${esc(x.prioritas)}</span></td>
+      <td data-label="PIC">${picHtml}</td>
+      <td class="c" data-label="Tgl Buat" style="white-space:nowrap;color:var(--mu)">${fmt(x.created_at)}</td>
+      <td class="c" data-label="Deadline" style="white-space:nowrap">${fmt(x.deadline)}${badge}</td>
+      <td class="c" data-label="Status"><select class="sts" aria-label="Ubah status">${opts}</select></td>
+      <td data-label="Keterangan" style="color:var(--tx2)">${esc(x.keterangan)}</td>
       <td class="c"><div class="act-btns">
         <button type="button" class="btn-ico" data-act="edit">${icoEdit}Edit</button>
         <button type="button" class="btn-ico d" data-act="delete">${icoDel}Hapus</button>
       </div></td>
     </tr>`;
-  }).join("") : `<tr><td colspan="8" class="c" style="padding:28px;color:var(--mu)">Tidak ada data pekerjaan yang sesuai filter.</td></tr>`;
+  }).join("") : `<tr><td colspan="10" class="c" style="padding:28px;color:var(--mu)">Tidak ada data pekerjaan yang sesuai filter.</td></tr>`;
 
   $("info").textContent = `Menampilkan ${rows.length} dari ${data.length} pekerjaan`;
   renderKpi(rows); gambarChart(rows); renderRekap(rows); renderCalendar();
@@ -1460,9 +1622,9 @@ function render() {
 $("bExport").onclick = () => {
   const rows = getFilteredRows();
   if (!rows.length) { alert("Tidak ada data terfilter untuk di-export."); return; }
-  const headers = ["No", "Activity", "Type", "PIC", "Deadline", "Status", "Keterangan"];
+  const headers = ["No", "Activity", "Type", "Kriteria", "PIC", "Tgl Buat", "Deadline", "Status", "Keterangan"];
   const csvEscape = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [headers.map(csvEscape).join(","), ...rows.map((x, idx) => [idx + 1, x.activity, x.tipe, x.pic, fmt(x.deadline), x.status, x.keterangan].map(csvEscape).join(","))];
+  const lines = [headers.map(csvEscape).join(","), ...rows.map((x, idx) => [idx + 1, x.activity, x.tipe, x.prioritas, x.pic, fmt(x.created_at), fmt(x.deadline), x.status, x.keterangan].map(csvEscape).join(","))];
   const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href = url; a.download = `kontrol-pekerjaan-${hariIni()}.csv`; a.click(); URL.revokeObjectURL(url);
@@ -1488,9 +1650,16 @@ $("tb").onchange = async e => {
   } catch (err) { s.value = x.status; pesan(err.message, true); setBusy(false); }
 };
 
-isiOpsi($("tipe"), TIPE, false); isiOpsi($("st"), STATUS, false);
-isiOpsi($("editTipe"), TIPE, false); isiOpsi($("editSt"), STATUS, false);
-isiOpsi($("fs"), STATUS, true); isiOpsi($("ft"), TIPE, true); isiOpsi($("fp"), [], true);
+isiOpsi($("tipe"), TIPE, false);
+isiOpsi($("prio"), PRIORITAS, false);
+isiOpsi($("st"), STATUS, false);
+isiOpsi($("editTipe"), TIPE, false);
+isiOpsi($("editPrio"), PRIORITAS, false);
+isiOpsi($("editSt"), STATUS, false);
+isiOpsi($("fs"), STATUS, true);
+isiOpsi($("ft"), TIPE, true);
+isiOpsi($("fq"), PRIORITAS, true);
+isiOpsi($("fp"), [], true);
 bersih(); muatData(true);
 </script>
 </body>
