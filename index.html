@@ -24,7 +24,6 @@
   --softtx: #1e40af;
   --soft2: #e0e7ff;
   --late: #fef2f2;
-  --late-border: #fecaca;
   --close: #f0fdf4;
   --delay: #fffbeb;
   --warnbg: #fef3c7;
@@ -35,15 +34,16 @@
   --in: #ffffff;
   --th: #f8fafc;
   --ok: #15803d;
-  --ok-bg: #dcfce7;
-  --cal-bg: #f8fafc;
+  --cal-bg: #f1f5f9;
   --cal-cell: #ffffff;
-  --cal-weekend: #f1f5f9;
+  --cal-weekend: #f8fafc;
   --cal-other: #e2e8f0;
-  --cal-active: #f0f7ff;
+  --cal-active: #eff6ff;
   --cal-active-border: #bfdbfe;
+  --sidebar-w: 256px;
+  --headbar-h: 64px;
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.25);
   --radius: 14px;
   --radius-sm: 9px;
@@ -67,7 +67,6 @@
     --softtx: #93c5fd;
     --soft2: #273759;
     --late: rgba(220, 38, 38, 0.14);
-    --late-border: rgba(248, 113, 113, 0.3);
     --close: rgba(34, 197, 94, 0.11);
     --delay: rgba(245, 158, 11, 0.13);
     --warnbg: rgba(245, 158, 11, 0.2);
@@ -78,7 +77,6 @@
     --in: #0f172a;
     --th: #18233c;
     --ok: #4ade80;
-    --ok-bg: rgba(34, 197, 94, 0.18);
     --cal-bg: #0f172a;
     --cal-cell: #162138;
     --cal-weekend: #111a2e;
@@ -93,7 +91,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+html, body { margin: 0; padding: 0; height: 100%; }
 body {
   background: var(--bg);
   color: var(--tx);
@@ -101,63 +99,229 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Header */
-header {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+/* App Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 45;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s ease;
+}
+.sb-brand {
+  height: var(--headbar-h);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.45);
+}
+.sb-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
   color: #fff;
-  padding: 16px 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 20px rgba(30, 58, 138, 0.18);
-}
-.header-inner {
-  max-width: 1440px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-.brand-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
 }
-.brand-icon svg { width: 22px; height: 22px; }
-header h1 {
-  margin: 0;
-  font-size: 20px;
+.sb-logo svg { width: 19px; height: 19px; }
+.sb-title {
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  color: #fff;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
-header p {
-  margin: 2px 0 0;
-  color: #dbeafe;
+.sb-sub {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.sb-section {
+  padding: 14px 12px 6px;
+}
+.sb-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  padding: 0 10px 6px;
+}
+.nav-btn {
+  width: 100%;
+  justify-content: flex-start;
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid transparent;
+  padding: 9px 12px;
+  border-radius: 10px;
   font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  gap: 10px;
 }
-.h-actions {
+.nav-btn svg {
+  width: 17px;
+  height: 17px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+.nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  transform: none;
+}
+.nav-btn.active {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.28) 0%, rgba(59, 130, 246, 0.14) 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border-color: rgba(59, 130, 246, 0.38);
+}
+.nav-btn.active svg {
+  color: #60a5fa;
+}
+.nav-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+.nav-btn.active .nav-badge {
+  background: #2563eb;
+  color: #fff;
+}
+
+/* Quick Filter inside Sidebar */
+.sb-filter {
+  margin: 8px 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: 9px;
 }
-.pill {
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #fff;
-  padding: 6px 12px;
+.sb-filter label {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.sb-filter select, .sb-filter input {
+  background: rgba(15, 23, 42, 0.75);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.sb-filter select:focus, .sb-filter input:focus {
+  border-color: #3b82f6;
+}
+.sb-foot {
+  margin-top: auto;
+  padding: 12px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11.5px;
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sb-chk {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+  color: #cbd5e1 !important;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  margin: 0;
+}
+.sb-chk input { width: auto; margin: 0; accent-color: #3b82f6; }
+
+/* Main Area + Sticky Headbar */
+.main-area {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.headbar {
+  height: var(--headbar-h);
+  background: var(--card);
+  border-bottom: 1px solid var(--ln);
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  box-shadow: var(--shadow-sm);
+}
+.hb-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.btn-menu {
+  display: none;
+  padding: 7px 9px;
+  background: var(--card-subtle);
+  border: 1px solid var(--ln2);
+  color: var(--tx);
+}
+.hb-title-wrap h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hb-title-wrap p {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--mu);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hb-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.sync-pill {
+  background: var(--card-subtle);
+  border: 1px solid var(--ln2);
+  color: var(--tx2);
+  padding: 5px 11px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -169,58 +333,55 @@ header p {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
-}
-.btn-head-add {
-  background: #ffffff;
-  color: #1e3a8a;
-  font-weight: 700;
-  padding: 8px 15px;
-  border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
-}
-.btn-head-add:hover:not(:disabled) {
-  background: #f8fafc;
-  color: #1d4ed8;
-}
-.btn-head-ghost {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  padding: 8px 13px;
-  border-radius: 10px;
-}
-.btn-head-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.24);
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
 }
 
-/* Main Container */
+/* Mobile Sidebar Backdrop */
+.sb-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 40;
+}
+.sb-backdrop.show { display: block; }
+
+@media (max-width: 960px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-area { margin-left: 0; }
+  .btn-menu { display: inline-flex; }
+  .hb-title-wrap p, .hide-sm { display: none; }
+  .headbar { padding: 0 14px; }
+}
+
+/* Content Area */
 main {
-  padding: 18px 24px 36px;
+  padding: 18px 22px 36px;
   max-width: 1440px;
+  width: 100%;
   margin: 0 auto;
 }
 @media (max-width: 640px) {
-  header { padding: 14px 16px; }
-  main { padding: 14px 14px 28px; }
+  main { padding: 14px 12px 28px; }
 }
 
 /* KPI Cards */
 .kpis {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+  gap: 13px;
   margin-bottom: 18px;
 }
-@media (max-width: 1024px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1180px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 
 .kpi {
   background: var(--card);
   border: 1px solid var(--ln);
   border-radius: var(--radius);
-  padding: 14px 16px;
+  padding: 13px 15px;
   box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
@@ -248,21 +409,21 @@ main {
 
 .kpi small {
   color: var(--mu);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11.5px;
+  font-weight: 600;
   display: block;
 }
 .kpi strong {
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
-  margin-top: 3px;
+  margin-top: 2px;
   display: block;
 }
 .kpi-ico {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
   display: grid;
   place-items: center;
@@ -274,17 +435,23 @@ main {
 .kpi.delay .kpi-ico { background: rgba(249, 115, 22, 0.14); color: #ea580c; }
 .kpi.close .kpi-ico { background: rgba(34, 197, 94, 0.14); color: #16a34a; }
 .kpi.late .kpi-ico { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
-.kpi-ico svg { width: 19px; height: 19px; }
+.kpi-ico svg { width: 18px; height: 18px; }
 
-/* Main Dashboard Split: Kalender (Kiri) + Rekap & Chart (Kanan) */
-.dash-grid {
+/* View Sections */
+.view-block { margin-bottom: 18px; }
+.view-block.hidden { display: none; }
+
+.overview-split {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
-@media (max-width: 1120px) {
-  .dash-grid { grid-template-columns: 1fr; }
+.overview-split.single-col {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 1200px) {
+  .overview-split { grid-template-columns: 1fr; }
 }
 
 /* Cards */
@@ -295,7 +462,7 @@ main {
   padding: 18px 20px;
   box-shadow: var(--shadow-sm);
 }
-@media (max-width: 640px) { .card { padding: 15px; } }
+@media (max-width: 640px) { .card { padding: 14px; } }
 
 .card-head {
   display: flex;
@@ -309,7 +476,7 @@ main {
 }
 .card-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
   display: flex;
@@ -330,7 +497,7 @@ main {
   letter-spacing: 0.05em;
 }
 
-/* Form Grid inside Modals */
+/* Form Grid */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -371,7 +538,7 @@ input:focus, select:focus {
 button {
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  padding: 9px 15px;
+  padding: 8px 14px;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -405,16 +572,14 @@ button.ghost {
   color: var(--tx2);
   border-color: var(--ln2);
 }
-button.ghost:hover:not(:disabled) {
-  background: var(--ln);
-}
+button.ghost:hover:not(:disabled) { background: var(--ln); }
 button.d {
   background: var(--dan);
   color: var(--dantx);
 }
 button.d:hover:not(:disabled) { background: var(--dan2); }
 button.k {
-  padding: 6px 11px;
+  padding: 6px 10px;
   font-size: 12px;
   border-radius: 7px;
 }
@@ -506,7 +671,7 @@ button.k {
   border: 1px solid var(--ln);
   border-radius: 11px;
   padding: 11px 13px;
-  max-height: 225px;
+  max-height: 230px;
   overflow-y: auto;
 }
 .recap-row {
@@ -573,7 +738,7 @@ button.k {
   white-space: nowrap;
 }
 
-/* Calendar Section (Styled - Non-Plain) */
+/* Calendar Section */
 .cal-controls {
   display: flex;
   flex-wrap: wrap;
@@ -585,7 +750,7 @@ button.k {
   border: 1px solid var(--ln);
 }
 .cal-month-label {
-  min-width: 140px;
+  min-width: 138px;
   text-align: center;
   font-weight: 700;
   font-size: 13.5px;
@@ -620,7 +785,6 @@ button.k {
   font-weight: 600;
   background: var(--card);
   border: 1px solid var(--ln2);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .cal-shell {
@@ -645,12 +809,9 @@ button.k {
   padding: 8px 4px;
   border-radius: 8px;
 }
-.cal-dow.sun {
-  background: linear-gradient(180deg, #991b1b 0%, #dc2626 100%);
-}
-.cal-dow.sat {
-  background: linear-gradient(180deg, #1e40af 0%, #3b82f6 100%);
-}
+.cal-dow.sun { background: linear-gradient(180deg, #991b1b 0%, #dc2626 100%); }
+.cal-dow.sat { background: linear-gradient(180deg, #1e40af 0%, #3b82f6 100%); }
+
 .cal-cell {
   min-height: 92px;
   background: var(--cal-cell);
@@ -662,24 +823,15 @@ button.k {
   gap: 4px;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-  position: relative;
 }
 .cal-cell:hover {
   transform: translateY(-1px);
   border-color: var(--bl);
   box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
 }
-.cal-cell.weekend {
-  background: var(--cal-weekend);
-}
-.cal-cell.other-month {
-  background: var(--cal-other);
-  opacity: 0.48;
-}
-.cal-cell.has-jobs {
-  background: var(--cal-active);
-  border-color: var(--cal-active-border);
-}
+.cal-cell.weekend { background: var(--cal-weekend); }
+.cal-cell.other-month { background: var(--cal-other); opacity: 0.48; }
+.cal-cell.has-jobs { background: var(--cal-active); border-color: var(--cal-active-border); }
 .cal-cell.today {
   background: var(--bl-soft);
   border: 1.5px solid var(--bl);
@@ -702,10 +854,7 @@ button.k {
   border-radius: 7px;
 }
 .cal-cell.sun .cal-day-num { color: #dc2626; }
-.cal-cell.today .cal-day-num {
-  background: var(--bl);
-  color: #fff;
-}
+.cal-cell.today .cal-day-num { background: var(--bl); color: #fff; }
 .cal-count {
   font-size: 10px;
   font-weight: 700;
@@ -791,18 +940,13 @@ button.k {
   border: 1px solid var(--ln);
 }
 
-/* Filter Bars */
+/* Filter Bar inside Table Card */
 .filter-panel {
   background: var(--card-subtle);
   border: 1px solid var(--ln);
   border-radius: 11px;
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.bar {
+  padding: 10px 12px;
+  margin-bottom: 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px 10px;
@@ -813,43 +957,27 @@ button.k {
   align-items: center;
   gap: 6px;
 }
-.bar label {
+.filter-panel label {
   margin: 0;
   display: inline;
   font-size: 12px;
   color: var(--mu);
 }
-.bar input, .bar select {
+.filter-panel input, .filter-panel select {
   width: auto;
   padding: 6px 10px;
   font-size: 12.5px;
   border-radius: 7px;
 }
-.bar input[type="search"] {
-  min-width: 210px;
-}
+.filter-panel input[type="search"] { min-width: 210px; }
 @media (max-width: 640px) {
-  .bar input[type="search"] { width: 100%; min-width: 0; }
+  .filter-panel input[type="search"] { width: 100%; min-width: 0; }
 }
-.chk {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--tx2) !important;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 7px;
-  background: var(--card);
-  border: 1px solid var(--ln2);
-}
-.chk input { width: auto; margin: 0; accent-color: var(--bl); }
 
 /* Table */
 .wrap {
   overflow-x: auto;
-  max-height: 500px;
+  max-height: 520px;
   overflow-y: auto;
   border: 1px solid var(--ln);
   border-radius: 11px;
@@ -879,12 +1007,8 @@ td {
   vertical-align: middle;
   font-size: 13.5px;
 }
-tbody tr {
-  transition: background-color 0.12s ease;
-}
-tbody tr:hover {
-  filter: brightness(0.98);
-}
+tbody tr { transition: background-color 0.12s ease; }
+tbody tr:hover { filter: brightness(0.98); }
 tr.late { background: var(--late); }
 tr.close { background: var(--close); }
 tr.delay { background: var(--delay); }
@@ -940,7 +1064,7 @@ td select.sts {
 }
 .btn-ico svg { width: 13px; height: 13px; flex-shrink: 0; }
 
-/* Modals (Input Baru, Edit, & Detail Kalender) */
+/* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1018,175 +1142,233 @@ td select.sts {
 </style>
 </head>
 <body>
-<header>
-  <div class="header-inner">
-    <div class="brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<div class="app-shell">
+  <!-- Mobile Backdrop -->
+  <div class="sb-backdrop" id="sbBackdrop"></div>
+
+  <!-- Sidebar Navigasi & Filter Cepat -->
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi Utama">
+    <div class="sb-brand">
+      <div class="sb-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 11l3 3L22 4"/>
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
         </svg>
       </div>
       <div>
-        <h1>Kontrol Pekerjaan</h1>
-        <p>Pantau jadwal deadline, rekap PIC, dan progres pekerjaan tersinkronisasi Google Sheets</p>
+        <div class="sb-title">Kontrol Pekerjaan</div>
+        <div class="sb-sub">Google Sheets Sync</div>
       </div>
     </div>
-    <div class="h-actions">
-      <span class="pill"><span class="pill-dot"></span><span id="syncStatus">Siap</span></span>
-      <span class="pill" id="lastSync">Belum tersinkron</span>
-      <button type="button" class="btn-head-ghost" id="bRefresh" title="Ambil data terbaru dari Google Sheets">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-        Refresh
-      </button>
-      <button type="button" class="btn-head-add" id="bOpenInput">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Input Pekerjaan
-      </button>
-    </div>
-  </div>
-</header>
 
-<main>
-  <!-- KPI Ringkasan -->
-  <section class="kpis" aria-label="Ringkasan status pekerjaan">
-    <div class="kpi">
-      <div><small>Total Terfilter</small><strong id="kTotal">0</strong></div>
-      <div class="kpi-ico" aria-hidden="true">
+    <div class="sb-section">
+      <div class="sb-label">Tampilan Menu</div>
+      <button type="button" class="nav-btn active" data-view="all">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-      </div>
-    </div>
-    <div class="kpi open">
-      <div><small>Open</small><strong id="kOpen">0</strong></div>
-      <div class="kpi-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-      </div>
-    </div>
-    <div class="kpi delay">
-      <div><small>Delay</small><strong id="kDelay">0</strong></div>
-      <div class="kpi-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      </div>
-    </div>
-    <div class="kpi close">
-      <div><small>Close</small><strong id="kClose">0</strong></div>
-      <div class="kpi-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-      </div>
-    </div>
-    <div class="kpi late">
-      <div><small>Lewat Deadline</small><strong id="kLate">0</strong></div>
-      <div class="kpi-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      </div>
-    </div>
-  </section>
-
-  <!-- Layout Utama 2 Kolom: Kalender (Kiri) & Chart/Rekap (Kanan) -->
-  <div class="dash-grid">
-    <!-- Kalender Deadline Bulanan -->
-    <section class="card" aria-label="Kalender Deadline Pekerjaan">
-      <div class="card-head">
-        <h2>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          Kalender Deadline Bulanan
-        </h2>
-        <div class="cal-controls">
-          <button type="button" class="k ghost" id="calPrev" title="Bulan Sebelumnya">&lsaquo;</button>
-          <span class="cal-month-label" id="calMonthLabel">-</span>
-          <button type="button" class="k ghost" id="calToday" title="Kembali ke Bulan Ini">Bulan Ini</button>
-          <button type="button" class="k ghost" id="calNext" title="Bulan Berikutnya">&rsaquo;</button>
-        </div>
-      </div>
-      <div class="pic-legend-bar" id="picLegend"></div>
-      <div class="cal-shell">
-        <div class="cal-grid" id="calGrid"></div>
-      </div>
-      <div style="margin-top:8px;font-size:12px;color:var(--mu);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
-        <span>* Klik kotak tanggal untuk melihat detail deadline atau menambah pekerjaan di tanggal tersebut.</span>
-      </div>
-    </section>
-
-    <!-- Persentase & Rekap -->
-    <section class="card">
-      <div class="card-head">
-        <h2>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-          Persentase & Rekap Pekerjaan
-        </h2>
-      </div>
-      <div id="cinfo" style="color:var(--mu);font-size:12px;margin-bottom:10px"></div>
-      <div class="chart-wrap">
-        <div class="chart">
-          <svg id="pie" width="165" height="165" viewBox="0 0 200 200" role="img" aria-label="Diagram persentase status pekerjaan"></svg>
-          <div class="leg" id="leg"></div>
-        </div>
-      </div>
-      <div id="total" style="font-weight:700;margin-top:10px;font-size:13px;color:var(--tx2)"></div>
-      <div class="recap-grid">
-        <div class="recap-box">
-          <h3>Rekap per PIC</h3>
-          <div id="rekapPic"></div>
-        </div>
-        <div class="recap-box">
-          <h3>Rekap per Type</h3>
-          <div id="rekapTipe"></div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- Daftar Pekerjaan -->
-  <section class="card" style="margin-top:18px">
-    <div class="card-head">
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Semua Dashboard
+      </button>
+      <button type="button" class="nav-btn" data-view="calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Kalender Deadline
+      </button>
+      <button type="button" class="nav-btn" data-view="table">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         Daftar Pekerjaan
-      </h2>
-      <span id="info" style="color:var(--mu);font-size:12.5px;font-weight:600"></span>
+        <span class="nav-badge" id="sbCount">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="recap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        Grafik & Rekap PIC
+      </button>
     </div>
 
-    <div class="filter-panel">
-      <div class="bar">
-        <b style="font-size:12px;color:var(--tx2)">Rentang Deadline:</b>
-        <div class="bar-group"><label for="dari">Dari</label><input id="dari" type="date"></div>
-        <div class="bar-group"><label for="sampai">Sampai</label><input id="sampai" type="date"></div>
-        <button class="k ghost" id="bBulan" type="button">Bulan Ini</button>
-        <button class="k ghost" id="bLewat" type="button">Hanya Lewat Deadline</button>
-        <button class="k ghost" id="bReset" type="button">Reset Filter</button>
+    <div class="sb-section" style="padding-top:4px">
+      <div class="sb-label">Filter Global</div>
+      <div class="sb-filter">
+        <div>
+          <label for="fp">PIC</label>
+          <select id="fp"></select>
+        </div>
+        <div>
+          <label for="fs">Status</label>
+          <select id="fs"></select>
+        </div>
+        <div>
+          <label for="ft">Type Pekerjaan</label>
+          <select id="ft"></select>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:2px">
+          <button type="button" class="k" id="bLewat" style="flex:1;justify-content:center">Lewat DL</button>
+          <button type="button" class="k ghost" id="bReset" style="flex:1;justify-content:center;background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(255,255,255,0.15)">Reset</button>
+        </div>
       </div>
-      <div class="bar">
-        <div class="bar-group"><label for="fs">Status</label><select id="fs"></select></div>
-        <div class="bar-group"><label for="ft">Type</label><select id="ft"></select></div>
-        <div class="bar-group"><label for="fp">PIC</label><select id="fp"></select></div>
-        <div class="bar-group" style="flex:1;min-width:200px"><label for="q">Cari</label><input id="q" type="search" placeholder="Activity, PIC, keterangan..."></div>
-        <label class="chk"><input type="checkbox" id="autoSync"> Auto-refresh (5 mnt)</label>
-        <button class="k" id="bExport" type="button" style="margin-left:auto">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export CSV
+    </div>
+
+    <div class="sb-foot">
+      <label class="sb-chk"><input type="checkbox" id="autoSync"> Auto-refresh (5 mnt)</label>
+      <button type="button" class="k" id="bExport" style="width:100%;background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.16)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV Terfilter
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content + Sticky Headbar -->
+  <div class="main-area">
+    <header class="headbar">
+      <div class="hb-left">
+        <button type="button" class="btn-menu" id="bMenu" aria-label="Buka menu navigasi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="hb-title-wrap">
+          <h1 id="pageTitle">Dashboard Kontrol Pekerjaan</h1>
+          <p>Pantau jadwal deadline, identitas PIC, dan progres pekerjaan real-time</p>
+        </div>
+      </div>
+      <div class="hb-right">
+        <span class="sync-pill"><span class="pill-dot"></span><span id="syncStatus">Siap</span></span>
+        <span class="sync-pill hide-sm" id="lastSync">Belum tersinkron</span>
+        <button type="button" class="ghost" id="bRefresh" title="Refresh data dari Google Sheets">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span class="hide-sm">Refresh</span>
+        </button>
+        <button type="button" class="p" id="bOpenInput">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Input Pekerjaan
         </button>
       </div>
-    </div>
+    </header>
 
-    <div class="wrap">
-      <table>
-        <thead>
-          <tr>
-            <th class="c" style="width:52px">No</th>
-            <th>Activity</th>
-            <th>Type</th>
-            <th>PIC</th>
-            <th class="c">Deadline</th>
-            <th class="c">Status</th>
-            <th>Keterangan</th>
-            <th class="c" style="width:155px">Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="tb"></tbody>
-      </table>
-    </div>
-  </section>
-</main>
+    <main>
+      <!-- KPI Ringkasan -->
+      <section class="kpis" aria-label="Ringkasan status pekerjaan">
+        <div class="kpi">
+          <div><small>Total Terfilter</small><strong id="kTotal">0</strong></div>
+          <div class="kpi-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+        </div>
+        <div class="kpi open">
+          <div><small>Open</small><strong id="kOpen">0</strong></div>
+          <div class="kpi-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </div>
+        </div>
+        <div class="kpi delay">
+          <div><small>Delay</small><strong id="kDelay">0</strong></div>
+          <div class="kpi-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+        </div>
+        <div class="kpi close">
+          <div><small>Close</small><strong id="kClose">0</strong></div>
+          <div class="kpi-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+        </div>
+        <div class="kpi late">
+          <div><small>Lewat Deadline</small><strong id="kLate">0</strong></div>
+          <div class="kpi-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bagian Atas: Kalender & Rekap -->
+      <div class="overview-split view-block" id="topSplit">
+        <!-- Kalender Deadline Bulanan -->
+        <section class="card" id="secCalendar" aria-label="Kalender Deadline Pekerjaan">
+          <div class="card-head">
+            <h2>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Kalender Deadline Bulanan
+            </h2>
+            <div class="cal-controls">
+              <button type="button" class="k ghost" id="calPrev" title="Bulan Sebelumnya">&lsaquo;</button>
+              <span class="cal-month-label" id="calMonthLabel">-</span>
+              <button type="button" class="k ghost" id="calToday" title="Kembali ke Bulan Ini">Bulan Ini</button>
+              <button type="button" class="k ghost" id="calNext" title="Bulan Berikutnya">&rsaquo;</button>
+            </div>
+          </div>
+          <div class="pic-legend-bar" id="picLegend"></div>
+          <div class="cal-shell">
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:var(--mu)">
+            * Klik kotak tanggal untuk melihat detail deadline atau menambah pekerjaan baru di tanggal tersebut.
+          </div>
+        </section>
+
+        <!-- Persentase & Rekap -->
+        <section class="card" id="secRecap">
+          <div class="card-head">
+            <h2>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+              Persentase & Rekap Pekerjaan
+            </h2>
+          </div>
+          <div id="cinfo" style="color:var(--mu);font-size:12px;margin-bottom:10px"></div>
+          <div class="chart-wrap">
+            <div class="chart">
+              <svg id="pie" width="165" height="165" viewBox="0 0 200 200" role="img" aria-label="Diagram persentase status pekerjaan"></svg>
+              <div class="leg" id="leg"></div>
+            </div>
+          </div>
+          <div id="total" style="font-weight:700;margin-top:10px;font-size:13px;color:var(--tx2)"></div>
+          <div class="recap-grid">
+            <div class="recap-box">
+              <h3>Rekap per PIC</h3>
+              <div id="rekapPic"></div>
+            </div>
+            <div class="recap-box">
+              <h3>Rekap per Type</h3>
+              <div id="rekapTipe"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Daftar Pekerjaan -->
+      <section class="card view-block" id="secTable">
+        <div class="card-head">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            Daftar Pekerjaan
+          </h2>
+          <span id="info" style="color:var(--mu);font-size:12.5px;font-weight:600"></span>
+        </div>
+
+        <div class="filter-panel">
+          <div class="bar-group"><label for="dari">Deadline Dari</label><input id="dari" type="date"></div>
+          <div class="bar-group"><label for="sampai">Sampai</label><input id="sampai" type="date"></div>
+          <button class="k ghost" id="bBulan" type="button">Bulan Ini</button>
+          <div class="bar-group" style="flex:1;min-width:210px;margin-left:auto">
+            <label for="q">Cari</label>
+            <input id="q" type="search" placeholder="Activity, PIC, keterangan..." style="width:100%">
+          </div>
+        </div>
+
+        <div class="wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="c" style="width:52px">No</th>
+                <th>Activity</th>
+                <th>Type</th>
+                <th>PIC</th>
+                <th class="c">Deadline</th>
+                <th class="c">Status</th>
+                <th>Keterangan</th>
+                <th class="c" style="width:155px">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
 
 <datalist id="picList"></datalist>
 <div id="pesan" class="toast" role="status" aria-live="polite"></div>
@@ -1320,6 +1502,7 @@ let syncTimer = null;
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
 let selectedDayDate = "";
+let activeView = "all";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -1328,6 +1511,61 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
 const fmt = d => d ? d.split("-").reverse().join("-") : "";
 const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const hariIni = () => iso(new Date());
+
+/* Sidebar Mobile Toggle & View Switching */
+function setMobileSidebar(open) {
+  $("sidebar").classList.toggle("open", open);
+  $("sbBackdrop").classList.toggle("show", open);
+}
+$("bMenu").onclick = () => setMobileSidebar(true);
+$("sbBackdrop").onclick = () => setMobileSidebar(false);
+
+const VIEW_TITLES = {
+  all: "Dashboard Kontrol Pekerjaan",
+  calendar: "Kalender Deadline Bulanan",
+  table: "Daftar Pekerjaan",
+  recap: "Grafik & Rekap PIC"
+};
+
+function switchView(view) {
+  activeView = view;
+  document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === view);
+  });
+  $("pageTitle").textContent = VIEW_TITLES[view] || VIEW_TITLES.all;
+
+  const topSplit = $("topSplit");
+  const secCal = $("secCalendar");
+  const secRecap = $("secRecap");
+  const secTable = $("secTable");
+
+  if (view === "all") {
+    topSplit.classList.remove("hidden", "single-col");
+    secCal.style.display = "";
+    secRecap.style.display = "";
+    secTable.classList.remove("hidden");
+  } else if (view === "calendar") {
+    topSplit.classList.remove("hidden");
+    topSplit.classList.add("single-col");
+    secCal.style.display = "";
+    secRecap.style.display = "none";
+    secTable.classList.add("hidden");
+  } else if (view === "recap") {
+    topSplit.classList.remove("hidden");
+    topSplit.classList.add("single-col");
+    secCal.style.display = "none";
+    secRecap.style.display = "";
+    secTable.classList.add("hidden");
+  } else if (view === "table") {
+    topSplit.classList.add("hidden");
+    secTable.classList.remove("hidden");
+  }
+  setMobileSidebar(false);
+}
+
+document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
+  btn.onclick = () => switchView(btn.dataset.view);
+});
 
 function getPicColor(picName) {
   const clean = String(picName || "").trim();
@@ -1604,6 +1842,7 @@ document.addEventListener("keydown", e => {
     if ($("dayModal").classList.contains("show")) tutupModalTanggal();
     if ($("inputModal").classList.contains("show") && !busy) tutupModalInput();
     if ($("editModal").classList.contains("show") && !busy) tutupModalEdit();
+    setMobileSidebar(false);
   }
 });
 
@@ -1671,7 +1910,6 @@ $("bBulan").onclick = () => {
   onlyOverdue = false;
   $("bLewat").style.background = "";
   $("bLewat").style.color = "";
-  $("bLewat").style.borderColor = "";
   const n = new Date();
   $("dari").value = iso(new Date(n.getFullYear(), n.getMonth(), 1));
   $("sampai").value = iso(new Date(n.getFullYear(), n.getMonth() + 1, 0));
@@ -1682,7 +1920,6 @@ $("bLewat").onclick = () => {
   onlyOverdue = !onlyOverdue;
   $("bLewat").style.background = onlyOverdue ? "#dc2626" : "";
   $("bLewat").style.color = onlyOverdue ? "#fff" : "";
-  $("bLewat").style.borderColor = onlyOverdue ? "#dc2626" : "";
   render();
 };
 
@@ -1690,7 +1927,6 @@ $("bReset").onclick = () => {
   onlyOverdue = false;
   $("bLewat").style.background = "";
   $("bLewat").style.color = "";
-  $("bLewat").style.borderColor = "";
   $("dari").value = "";
   $("sampai").value = "";
   $("fs").value = "Semua";
@@ -1871,6 +2107,7 @@ function renderKpi(rows) {
   const closeCnt = rows.filter(x => x.status === "Close").length;
   const lateCnt = rows.filter(x => x.status !== "Close" && x.deadline < hi).length;
   $("kTotal").textContent = rows.length;
+  $("sbCount").textContent = rows.length;
   $("kOpen").textContent = openCnt;
   $("kDelay").textContent = delayCnt;
   $("kClose").textContent = closeCnt;
